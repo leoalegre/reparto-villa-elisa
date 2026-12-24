@@ -1,0 +1,16 @@
+{
+  "name": "reparto-villa-elisa",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PDF del recorrido de reparto en Villa Elisa",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pdfkit": "^0.16.0"
+  }
+}
