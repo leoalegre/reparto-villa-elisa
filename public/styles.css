@@ -1,0 +1,301 @@
+:root {
+  --ink: #1c2430;
+  --muted: #5c6775;
+  --paper: #f4efe6;
+  --panel: #fffdf8;
+  --line: #d9d0c1;
+  --accent: #0f6b4c;
+  --accent-ink: #ffffff;
+  --warn: #8a3b12;
+  --warn-bg: #f8eadc;
+  --ok: #0f6b4c;
+  --shadow: 0 10px 30px rgba(28, 36, 48, 0.08);
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  padding: 1rem 1.25rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  background: #efe7d8;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.45rem;
+}
+
+h2 {
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+h3 {
+  font-size: 0.92rem;
+  margin-bottom: 0.45rem;
+}
+
+.salida {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1rem 1.1rem 1.4rem;
+  overflow: auto;
+  min-height: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.hint,
+.vacio,
+.estado {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.sep {
+  font-family: ui-monospace, monospace;
+}
+
+textarea,
+input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.65rem 0.7rem;
+  font: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.62rem 0.9rem;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.secundario {
+  background: #e7efe9;
+  color: var(--accent);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.item.confirmada {
+  border-color: #b7d4c6;
+}
+
+.item h3 {
+  font-size: 0.95rem;
+}
+
+.meta {
+  margin: 0.25rem 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+}
+
+.item-acciones {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
+  font-size: 0.78rem;
+}
+
+.exportar button#descargar-pdf {
+  width: 100%;
+}
+
+.aviso {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.aviso p {
+  margin: 0 0 0.6rem;
+}
+
+.aviso button {
+  background: var(--warn);
+}
+
+.vista-previa {
+  margin-top: 0.9rem;
+}
+
+.vista-previa iframe {
+  width: 100%;
+  height: 280px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mapa-wrap {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+}
+
+#mapa {
+  width: 100%;
+  height: 100%;
+}
+
+.atribucion {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.45rem;
+  margin: 0;
+  padding: 0.15rem 0.4rem;
+  background: rgba(255, 253, 248, 0.9);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: 860px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+
+  .mapa-wrap,
+  #mapa {
+    min-height: 55vh;
+    height: 55vh;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: start;
+  }
+}

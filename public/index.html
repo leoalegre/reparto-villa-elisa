@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reparto Villa Elisa</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Villa Elisa, Entre Ríos</p>
+        <h1>Reparto del día</h1>
+      </div>
+      <p class="salida">Salida: correo, José Manuel Estrada 1306</p>
+    </header>
+
+    <main class="layout">
+      <aside class="panel">
+        <section>
+          <h2>Direcciones</h2>
+          <p class="hint">
+            Una por línea, en cualquier orden. Podés agregar nombre o pieza después de
+            <span class="sep">|</span>.
+          </p>
+          <label class="sr-only" for="direcciones">Direcciones</label>
+          <textarea
+            id="direcciones"
+            rows="7"
+            placeholder="Ejemplo:&#10;Mitre 450&#10;Belgrano 812 | García | Caja 2"
+          ></textarea>
+          <div class="acciones">
+            <button type="button" id="buscar">Buscar direcciones</button>
+            <button type="button" id="ordenar" disabled>Ordenar recorrido</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Confirmación</h2>
+          <p class="hint">Una dirección sin confirmar no entra al PDF.</p>
+          <ul id="lista" class="lista"></ul>
+          <p id="lista-vacia" class="vacio">Todavía no hay direcciones buscadas.</p>
+        </section>
+
+        <section class="exportar">
+          <h2>PDF del recorrido</h2>
+          <p class="hint">El archivo sale horizontal, con el mapa, la línea y las paradas numeradas.</p>
+          <button type="button" id="descargar-pdf" disabled>Descargar PDF</button>
+          <div id="aviso-pdf" class="aviso" hidden>
+            <p id="aviso-pdf-texto"></p>
+            <button type="button" id="reintentar-pdf">Reintentar</button>
+          </div>
+          <div id="vista-previa" class="vista-previa" hidden>
+            <h3>Vista previa</h3>
+            <iframe id="pdf-frame" title="Vista previa del PDF del recorrido"></iframe>
+          </div>
+        </section>
+      </aside>
+
+      <section class="mapa-wrap">
+        <div id="mapa" role="application" aria-label="Mapa de Villa Elisa"></div>
+        <p class="atribucion">
+          ©
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+            >OpenStreetMap contributors</a
+          >
+        </p>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
