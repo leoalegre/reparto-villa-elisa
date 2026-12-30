@@ -1,0 +1,201 @@
+ARCHIVO HISTÓRICO. Los nombres de archivos y módulos pertenecen al sistema anterior. Ver 00-INDICE.md para el contrato actual.
+
+# WebBase - Linea Unica Fullstack (Front + Back)
+
+Objetivo: definir una sola forma de trabajar para que cualquier agente o desarrollador nuevo mantenga consistencia tecnica y funcional.
+
+Esta guia es normativa. Si hay conflicto con documentos viejos, esta guia tiene prioridad para implementaciones nuevas y refactors graduales.
+
+## 0) Ubicacion oficial de la documentacion
+
+- La documentacion normativa real vive en `manuales/` y `.cursor/rules/`.
+- No existe una carpeta `Curso/` como fuente oficial dentro de este repo. Si aparece mencionada en prompts, comentarios o tickets, debe interpretarse como una referencia desactualizada y corregirse a `manuales/` o `.cursor/rules/`.
+- Si un archivo, util, script SQL, hook, route o componente **no existe fisicamente en este repo**, no debe mencionarse como si existiera. Primero verificarlo por busqueda real y, si el manual quedo viejo, corregir el manual antes de seguir implementando.
+- Para utilidades compartidas, la fuente de verdad es `manuales/UTILIDADES-SISTEMA.md`. Para estado de cumplimiento y deuda real, la fuente de verdad es `auditorias/matriz-auditoria-webbase.md`.
+
+### 0.1) Alcance de este repo (WebTekoMates)
+
+Este proyecto es un **despliegue recortado** sobre la misma línea arquitectónica (page → hook → api / route → validate → service → prisma). Los **ejemplos de archivos** en manuales antiguos pueden nombrar módulos del template WebBase completo (clientes, pedidos, inventario, producción, compras, etc.) que **no están presentes** en `client/src/pages/` de esta copia.
+
+Antes de copiar un “patrón por nombre de archivo”:
+
+1. Buscar en el árbol real (`client/src/pages/`, `client/src/hooks/`) un caso equivalente.
+2. Si no existe, aplicar la **regla** descrita (validación, sort, React Query, etc.) en una pantalla existente similar, sin inventar rutas.
+
+La arquitectura no cambia; cambia solo el **subconjunto de pantallas** desplegadas.
+
+## 1) Stack oficial y tecnologias
+
+### Frontend
+- React 18 + Vite + TypeScript (strict)
+- React Router (rutas lazy)
+- TanStack React Query (fetch/caché recomendado)
+- Zod para validacion de formularios
+- CSS Modules para estilos locales + `index.css` para base global
+
+### Backend
+- Node.js + Express + TypeScript
+- Prisma como acceso principal a datos
+- Zod para validar body/query
+- Sesiones con `express-session` + `express-mysql-session`
+- Pino para logging
+
+### Regla clave
+- No introducir nuevas librerias de estado, fetch o validacion sin una necesidad real que no pueda resolverse con el stack actual.
+
+## 2) Arquitectura unica (obligatoria)
+
+### Frontend (flujo)
+`page -> hook/service de feature -> api/client.ts -> backend`
+
+### Backend (flujo)
+`route -> validate (zod) -> service -> prisma -> response`
+
+### Acoplamiento permitido
+- Las `pages` coordinan UI y flujo, pero no deben cargar logica de dominio pesada.
+- La logica reusable vive en `hooks`, `services` o `utils`.
+- Seguridad real siempre en backend (frontend solo oculta/ordena UI).
+
+## 3) Estructura de carpetas estandar
+
+### Front (`client/src`)
+- `api/`: cliente HTTP central (`api/client.ts`)
+- `pages/`: pantallas/rutas
+- `components/`: piezas UI reutilizables
+- `hooks/`: logica reusable de estado/fetch
+- `schemas/`: validaciones Zod del frontend
+- `services/`: capa por feature cuando una pagina crece o comparte mucha logica API
+- `utils/`: helpers puros transversales
+
+### Back (`server/src`)
+- `routes/`: endpoints y middleware por ruta
+- `schemas/`: Zod backend (body/query/params)
+- `services/`: logica de negocio
+- `middleware/`: auth, permisos, validacion, errores
+- `lib/`: prisma, logger, audit
+- `utils/`: helpers de dominio/transversales
+
+## 4) Convenciones obligatorias de implementacion
+
+### 4.1 Frontend
+- Toda llamada HTTP nueva se define en `client/src/api/`: en `client.ts` o en el módulo de dominio correspondiente bajo `client/src/api/sistema/`.
+- Si una pantalla supera complejidad media, extraer hook o service de feature.
+- Toda mutacion relevante usa feedback UX coherente: loading + toast + confirm si corresponde.
+- Formularios nuevos usan Zod en `client/src/schemas`.
+- Evitar `useEffect` con fetch sin cancelacion; preferir React Query o `AbortController`.
+- Mantener rutas lazy en `App.tsx`.
+- En formularios y modales, la accion principal (`Registrar`, `Guardar`, etc.) va en el extremo derecho y la accion secundaria de salida (`Volver` o `Cancelar`) va en el extremo izquierdo. No deben quedar agrupadas lado a lado en el mismo sector.
+- Al guardar o eliminar correctamente en un formulario/modal, ese formulario debe cerrarse automaticamente.
+- Botón junto al select que abre el ABM de la lista (gestionar moneda, sucursal, etc.): usar clases `select-with-manage-wrap` y `select-with-manage-btn`, e **icono de lápiz** (`IcoPencil`), nunca el de más. Ver IA-REGLAS-RIGUROSAS § 12.
+- **Desplegables de catálogo** (filtros, formularios, fichas): usar `SearchableOptionSelect` + `toSearchableOptions` de `filterOptions.ts`. **Prohibido** `<select>` nativo salvo excepción documentada (p. ej. `SelectWithManage` con botón Gestionar). Ver IA-REGLAS-RIGUROSAS § 12.
+- **Páginas ficha ABM** (alta/edición en ruta propia, ej. `UsuarioFormPage`, `GastoGrupoFormPage`): shell visual compartido `FichaFormPage.module.css` (canvas + tarjeta elevada). Estructura canónica: `form.pageBody` + `section.card` + `header.cardTitle` + `h1.fichaTitle` + grids en CSS module del dominio + `formActions` con Volver izq / Guardar der. Encabezado: solo `h1` con el título de pantalla; **prohibido** kickers tipo **Ficha …**, subtítulos guía o párrafos introductorios. Subsecciones: `formSectionCard` + `formSectionTitle` (`forms.css`). Navegación: `returnToPath` + `appendBreadcrumb` + `useConfirmCancel`. **ABM compactos en modal** (cliente, proveedor, gasto, pago a proveedor): `ClienteAltaModal`, `ProveedorAltaModal`, `GastoFormModal`, `ProveedorPagoModal` sobre el listado (sin ruta ficha). Referencias: `.cursor/rules/frontend-standards.mdc`, IA-REGLAS-RIGUROSAS §3 y §9.7.
+
+### 4.2 Backend
+- Toda entrada HTTP se valida con Zod (`validateBody`, `validateQuery`).
+- Las rutas no deben contener logica de negocio compleja.
+- Operaciones de negocio y transacciones viven en `services`.
+- Errores se manejan con `AppError`/errorHandler y logging con `logger`.
+- Permisos siempre se validan en backend (`requireAuth`, `requirePermiso`, `requirePermisoAny`).
+
+## 5) Reglas de performance (front + back)
+
+### Front
+- Preferir React Query para cache e invalidacion.
+- Evitar requests duplicadas o no canceladas al navegar.
+- Partir componentes gigantes en subcomponentes por responsabilidad.
+- Reusar `useDebounce`, `usePagination`, `useServerPagination`, `useSort`.
+- Mantener code splitting por pagina y modales pesados.
+
+### Back
+- Paginacion obligatoria en listados grandes.
+- Limitar payloads de importacion y validar archivo/tipo/tamano.
+- Usar transacciones en operaciones multi-tabla.
+- Evitar raw SQL salvo caso justificado y encapsulado.
+
+## 6) Reglas de calidad y seguridad
+
+- TypeScript estricto, sin `any` salvo frontera externa justificada.
+- Nombres consistentes por dominio, sin alias ambiguos.
+- Sin duplicar tipos si ya existen en `shared/types`.
+- No filtrar errores internos al usuario final.
+- No exponer endpoint sin auth/permisos por conveniencia temporal.
+- Logs de auditoria en operaciones sensibles (auth, cambios criticos, stock, dinero).
+
+## 7) Utilidades oficiales a reusar
+
+**Lista actualizada archivo por archivo (este repo):** [UTILIDADES-SISTEMA.md](UTILIDADES-SISTEMA.md). Leerla antes de inventar helpers nuevos.
+
+### Front hooks
+- `useDebounce`, `usePagination`, `useServerPagination`, `useSort`
+- `useExportXlsx`, `useExportPdf`, `useListFilters` (filtro + debounce + reset página en listados con texto)
+- `useSharedQueries` (y derivados: monedas, cuentas, columnas de vista, catálogos genéricos vía `useGenericCrud`, etc.)
+- `useConfirm`, `useConfirmCancel` (vía `ConfirmDialog.tsx`)
+- Hooks por dominio **presentes en este repo** (lista no exhaustiva): `useGastos`, `useProveedoresQuery`, `useProveedoresAbm`, `useProveedoresPagos`, `useProveedoresCuentaCorriente`, `useCajas`, `useTransferencias`, `useUsuariosQuery`, `useUsuariosAbm`, `useDashboard`, `useVistasQuery`, `useModulosQuery`, `useRolesQuery`, `useCuentasAbm`, etc. Verificar siempre `client/src/hooks/` antes de asumir un nombre.
+
+### Patrones frontend
+- `PageState` + `deriveListStatus` para estado de listado (loading/error/empty)
+- `DataTable` + `useSort` para tablas ordenables
+
+### Back middleware
+- `asyncHandler`
+- `validateBody`, `validateQuery`
+- `requireAuth`, `requirePermiso`, `requirePermisoAny`
+- `errorHandler`, `csrfOriginCheck`
+
+### Back utils / lib (resumen)
+- `validacion` (`parseIdParam`, `parsePaginationSort`): paginación y orden en listados. **No existe** `parseLimitOffset`.
+- `AppError`, `errores.ts` (`ERR_*`), `constants`, `auditFields`, `dateTimeArgentina`, `queryHelpers`, `wordMatch`, `currencyConversion` — detalle en [UTILIDADES-SISTEMA.md](UTILIDADES-SISTEMA.md).
+- `server/src/lib/logger.ts`, `server/src/lib/auditLog.ts` (`logAudit`).
+- Importación Excel u otros utils extra: si el archivo no está en el repo, ver `IA-REGLAS-RIGUROSAS.md` §9.5 y no asumir rutas copiadas de otros proyectos.
+
+## 8) Decision sobre estilos (CSS)
+
+- Se permite mezcla controlada:
+  - `*.module.css` para componentes/paginas con estilo propio.
+  - estilos globales para layout/base comunes.
+- No crear CSS local por inercia si ya existe clase util en sistema.
+- No mover masivamente estilos sin motivo funcional.
+
+## 9) Contrato de consistencia para agentes nuevos
+
+Un agente nuevo debe seguir este orden antes de implementar:
+
+1. Leer este archivo.
+2. Leer `manuales/IA-REGLAS-RIGUROSAS.md` (prohibiciones, obligaciones, rutas de archivos, checklist).
+3. Si va a tocar helpers compartidos: `manuales/UTILIDADES-SISTEMA.md`.
+4. Identificar un patron existente similar (p. ej. en `auditorias/PLAN-LINEA-UNICA.md` o en una page/hook ya alineados).
+5. Implementar en lotes chicos (sin mezcla de refactor grande + cambio funcional critico).
+6. Ejecutar build/test del area tocada.
+7. Si detecta que un manual o regla nombra una ruta/utilidad/script inexistente, detener la propagacion del error: corregir primero la documentacion o dejar la inconsistencia explicitada en auditoria.
+
+## 10) Definicion de "hecho" para cualquier cambio
+
+### Front
+- Compila (`npm run build` en `client`)
+- No deja requests zombie ni timers sin cleanup
+- Valida input de usuario (si aplica)
+- Respeta permisos visuales
+
+### Back
+- Compila (`npm run build` en `server`)
+- Mantiene validacion de entrada
+- Respeta auth/permisos
+- Registra errores y auditoria cuando corresponde
+
+## 11) Plan de normalizacion gradual (sin romper produccion)
+
+Fase 1:
+- Unificar fetch con cancelacion en pantallas principales.
+- Asegurar Zod en formularios criticos faltantes.
+
+Fase 2:
+- Extraer services/hooks en paginas gigantes.
+- Homogeneizar uso de React Query en listados.
+
+Fase 3:
+- Reducir deuda de componentes monoliticos.
+- Consolidar tests de flujos criticos.
+
+---
+
+Si un cambio no entra naturalmente en esta linea unica, detenerse y redefinir el enfoque antes de editar.

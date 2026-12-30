@@ -1,0 +1,11 @@
+/* Oculta spinners nativos de input[type=number] (Chrome/Edge/Firefox). */
+.input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

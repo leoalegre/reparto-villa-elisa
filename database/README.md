@@ -1,0 +1,1 @@
+La única fuente del esquema es server/prisma. Ejecutar npm run db:init desde la raíz. No agregar volcados de clientes a la plantilla.

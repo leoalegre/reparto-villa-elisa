@@ -1,0 +1,97 @@
+ARCHIVO HISTÓRICO. Los nombres de archivos y módulos pertenecen al sistema anterior. Ver 00-INDICE.md para el contrato actual.
+
+﻿# Gestión de vistas de columnas
+
+Este documento explica cómo funciona la configuración de columnas visibles por usuario (botón "Columnas" en las pantallas de listados) tras el rediseño para asemejarlo al SistemaXestion original.
+
+## Resumen de Arquitectura
+El sistema de columnas permite que la etiqueta (Label) mostrada al usuario en la UI sea independiente del contrato técnico que lo vincula a la lógica interna del frontend.
+
+1. **Backend / BD**: La tabla `vistas` define las pantallas (ej. Productos Pintura = id 33). La tabla `vistascolumnas` define todas las columnas posibles para esa vista y utiliza de forma estricta un campo estructural llamado **codigo** (ej. `costo_unitario`, `precio_ml`).
+2. **Frontend**: Define estáticamente un arreglo COLUMNAS_DATA en cada página indicando qué key interno mapea con el codigo recibido desde el backend.
+3. **Administración (ABM Vistas)**: Desde SistemaVistas.tsx el SuperAdmin asigna o crea el codigo de cada columna, para que encaje con la configuración de la UI de React de forma nativa desde el panel, sin necesidad de comandos SQL.
+
+## Flujo por Capas
+
+### Base de Datos
+ombre (etiqueta visual config), codigo (string semántico inmutable referenciado por UI), mostrar base y orden.
+* `vistas`: Registra IDs de vistas (ej. id: 8, nombre: 'Productos Ceramica').
+* `vistascolumnas`: Almacena id, idVista, nombre (etiqueta visual config), codigo (string semántico inmutable referenciado por UI), mostrar base y orden.
+* usuariosvistascolumnas: Almacena por cada usuario e idVistaColumna sus preferencias.
+
+### Backend
+* Se requiere el permiso indicado en VISTA_COLUMNAS_PERM[idVista] (en server/src/routes/sistema/_shared.ts).
+ombres definidos por el Administrador ignorando la caché del nombre en el usuario, evitando conflictos si el Admin renombra "P. P." a "Precio Público".
+* **Servicio:** `vistaService.getColumnasVistaUsuario(idUsuario, idVista)`
+  Lee la definición base de la tabla `vistascolumnas`, luego la fusiona con `usuariosvistascolumnas`. Obliga a que el frontend siempre respete los nombres definidos por el Administrador ignorando la caché del nombre en el usuario, evitando conflictos si el Admin renombra "P. P." a "Precio Público".
+
+### Frontend
+* **Utilidad UI (`resolveVisibleColumns`)**:
+  En `client/src/utils/vistaColumns.ts`, `resolveVisibleColumns` acopla la configuración de la API con los datos definidos en React. Matchea usando explícitamente `backendConfig.codigo === frontendDef.codigo`.
+* **Declaración en la página**:
+  ```tsx
+  const COLUMNAS_DATA: ColumnaDef[] = [
+    { key: "id", label: "Id", codigo: "id" },
+    { key: "precioMayorista", label: "P. Mayorista", codigo: "mayorista", isMoneda: true },
+  ];
+  ```
+
+## Cómo añadir o migrar una nueva vista
+
+1. **Backend / BD:** Crear la vista desde la app en **Mantenimiento > Vistas**. Añadir sus columnas con su respectivo *Nombre* (etiqueta) y *Código* (key semántica).
+2. **Frontend:** Asegurarse de agregar en VISTA_COLUMNAS_PERM la ID. Luego, en la página correspondiente definir COLUMNAS_DATA agregando la propiedad codigo.
+3. Usar `useColumnasVista(ID)` iterando la renderización con `resolveVisibleColumns(COLUMNAS_DATA, columnasConfig)`.
+
+## Patrón Frontend correcto (obligatorio)
+
+Todas las páginas que usan columnas configurables deben seguir **exactamente** este patrón:
+
+```tsx
+// 1. Query — fuente única de verdad (React Query)
+const columnasVistaQuery = useColumnasVista(VISTA_ID);
+const columnasConfig = columnasVistaQuery.data ?? null;
+
+// 2. Derivar columnas visibles directamente del query
+const visibleColumns = resolveVisibleColumns(COLUMNAS_DEF, columnasConfig);
+
+// 3. Modal — sin onSaved, la invalidación es interna
+<ConfigColumnasModal
+  idVista={VISTA_ID}
+  open={configColumnasOpen}
+  onClose={() => setConfigColumnasOpen(false)}
+/>
+```
+
+**`ConfigColumnasModal`** invalida internamente la caché de React Query (`queryClient.invalidateQueries`) tras guardar exitosamente. Las páginas consumidoras **no necesitan** manejar `onSaved` ni invalidar manualmente.
+
+### Anti-patrón (NO hacer)
+
+El siguiente patrón es **incorrecto** y causa que los cambios se pierdan al navegar:
+
+```tsx
+// ❌ INCORRECTO — estado local duplica React Query y se desincroniza
+const [columnasConfig, setColumnasConfig] = useState<ColumnaVista[] | null>(null);
+
+useEffect(() => {
+  if (columnasVistaQuery.data) setColumnasConfig(columnasVistaQuery.data);
+}, [columnasVistaQuery.data]);
+
+<ConfigColumnasModal onSaved={setColumnasConfig} ... />
+```
+
+**Por qué falla:** `onSaved` actualiza el estado local, pero no invalida la caché de React Query. Al navegar fuera y volver, React Query devuelve datos stale (pre-guardado), el `useEffect` se ejecuta y sobrescribe el estado local con los datos viejos.
+
+**Regla:** Derivar `columnasConfig` directamente del query (`columnasVistaQuery.data ?? null`). Nunca copiar datos de React Query a un `useState` local.
+
+## Referencia: páginas que usan este sistema
+
+| Página | VISTA_ID | Archivo |
+|--------|----------|---------|
+| Clientes | VISTA_ID en hook | `SistemaClientes.tsx` |
+| Productos Cerámica | VISTA_ID en hook | `SistemaProductosCeramica.tsx` |
+| Productos Yeso | VISTA_ID en hook | `SistemaProductosYeso.tsx` |
+| Productos Pintura | VISTA_ID en hook | `SistemaProductosPintura.tsx` |
+| Proveedores | VISTA_ID en hook | `SistemaProveedores.tsx` |
+| Roles | VISTA_ID en página | `SistemaRoles.tsx` |
+| Pedidos | VISTA_ID en hook | `Pedidos.tsx` |
+| Producción | VISTA_ID en hook | `SistemaProduccion.tsx` |

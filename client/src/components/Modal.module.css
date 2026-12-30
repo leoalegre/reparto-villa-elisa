@@ -1,0 +1,591 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-backdrop-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* z-index asignado en runtime por modalStack (10400 + n*10) */
+  z-index: var(--z-modal);
+  padding: 1rem;
+  backdrop-filter: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.overlayDense {
+  padding: 0.35rem;
+}
+
+.panel {
+  background: var(--color-panel-surface-strong);
+  border: 1px solid var(--color-panel-border-strong);
+  border-radius: 6px;
+  box-shadow: var(--shadow-panel);
+  width: min(560px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+
+.panelCompact {
+  width: min(28rem, 94vw);
+}
+
+.panelFitContent {
+  width: fit-content;
+  max-width: min(92vw, 50rem);
+}
+
+.panelFitContentWide.panelFitContent {
+  max-width: min(92vw, 56rem);
+}
+.panelWithDarkHeader {
+  border: 1px solid var(--layout-theme-dark-bg);
+  overflow: hidden;
+}
+
+/* ABM SelectWithManage: borde y radio alineados al thead (evita halo blanco entre marco y cabecera). */
+.panelWithTableHeader {
+  border: 1px solid var(--color-table-header);
+  border-radius: var(--panel-radius-tight, 6px);
+  overflow: hidden;
+  background: var(--color-panel-surface-strong);
+}
+
+.panelWithTableHeader .header {
+  border-radius: 0;
+}
+
+.panelWithTableHeader .body {
+  background: var(--color-surface);
+  padding: 1rem 1.15rem 1.15rem;
+}
+
+.panelWithTableHeader .body.bodyNoScroll {
+  padding: 0.7rem;
+}
+
+.panelDense {
+  border: none;
+  box-shadow: var(--shadow-panel);
+}
+
+.panelDense .body {
+  padding: 0.65rem 0.85rem 0.75rem;
+}
+
+/* Modo wide para modales con tablas internas */
+.panelWide {
+  width: min(820px, 96vw);
+}
+.panelWider {
+  width: min(94vw, 1280px);
+  max-width: none;
+}
+
+/* ~20% menos ancho que panelWider en escritorio; modales con listado acotado */
+.panelWideMid {
+  width: min(92vw, 1024px);
+  max-width: none;
+}
+
+/* Casi toda la pantalla: formularios largos (producción con tabla de ítems) */
+.panelFull {
+  width: min(96vw, 1400px);
+  max-width: none;
+  min-height: 85vh;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.panelFull .body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.panelFull .body > * {
+  min-height: 0;
+}
+.panelBodyNoScroll {
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+.panelBodyNoScroll:not(.panelWideMid):not(.panelFull):not(.panelFitContent):not(
+    .panelWideCompactList
+  ) {
+  height: 85vh;
+  min-height: 420px;
+}
+.panelWideCompactList.panelBodyNoScroll.panelWide {
+  height: auto;
+  min-height: min(42vh, 360px);
+  max-height: min(82vh, 720px);
+}
+.panelWideCompactList.panelBodyNoScroll.panelWideMid {
+  width: min(92vw, 1024px);
+  min-width: min(92vw, 1024px);
+  max-width: min(92vw, 1024px);
+  height: min(82vh, 720px);
+  min-height: min(82vh, 720px);
+  max-height: min(82vh, 720px);
+}
+.panelWideCompactList.panelBodyNoScroll .body {
+  flex: 1;
+  min-height: 0;
+}
+.panelWideCompactList.panelBodyNoScroll .body > * {
+  flex: 1;
+  min-height: 0;
+}
+.panelFitContent.panelBodyNoScroll {
+  height: auto;
+  min-height: 0;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.panelFitContent.panelBodyNoScroll .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panelFitContent.panelBodyNoScroll .body > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.panelFull.panelBodyNoScroll {
+  height: auto;
+  min-height: 85vh;
+  max-height: 92vh;
+}
+.panelWideMid.panelBodyNoScroll {
+  height: auto;
+  min-height: 0;
+  max-height: 85vh;
+}
+.panelBodyNoScroll .body {
+  flex: 1;
+  min-height: 0;
+}
+.panelWideMid.panelBodyNoScroll .body {
+  flex: 0 1 auto;
+}
+.panelBodyNoScroll .body > * {
+  flex: 1;
+  min-height: 0;
+}
+.panelWideMid.panelBodyNoScroll .body > * {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.panelWideCompactList.panelWideMid.panelBodyNoScroll .body {
+  flex: 1;
+  min-height: 0;
+}
+.panelWideCompactList.panelWideMid.panelBodyNoScroll .body > * {
+  flex: 1;
+  min-height: 0;
+}
+.panelFull.panelBodyNoScroll .body > * {
+  flex: 1;
+  min-height: 0;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Mismo estilo que encabezados de tabla (fondo y letra) */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.2rem;
+  background: var(--color-panel-surface);
+  border-bottom: 1px solid var(--color-panel-border-strong);
+  border-radius: 6px 6px 0 0;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Misma familia visual que el panel lateral (tokens globales en tokens.css). */
+.headerSidebarDark {
+  background: linear-gradient(
+    180deg,
+    var(--layout-theme-dark-bg) 0%,
+    var(--layout-theme-dark-bg-strong) 100%
+  );
+  /* Sin borde inferior: evita la línea clara entre cabecera y cuerpo (modales sidebarDark). */
+  border-bottom: none;
+}
+
+.headerSidebarDark .title {
+  color: #ffffff;
+  font-weight: 700;
+  font-family: var(--font-body);
+}
+
+.headerSidebarDark .close {
+  background: var(--layout-theme-dark-trigger-bg);
+  border-color: var(--layout-theme-dark-border);
+  color: var(--layout-theme-dark-muted);
+}
+
+/* Misma familia que `.data-table thead` (ABM genérico en modal). */
+.headerTableHeader {
+  background: var(--paper);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.7rem 1rem;
+  box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.headerTableHeader .title {
+  color: var(--color-table-header-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.headerTableHeader .close {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--color-table-header-text);
+  border-radius: 6px;
+}
+
+.headerTableHeader .close:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.headerSidebarDark .close:hover {
+  background: var(--layout-theme-dark-trigger-hover-bg);
+  border-color: var(--layout-theme-dark-accent);
+  color: var(--layout-theme-dark-hover-text);
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.close {
+  background: var(--color-modal-close-bg);
+  border: 1px solid var(--color-panel-border-strong);
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 4px;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+  opacity: 0.95;
+}
+
+.close:hover {
+  background: var(--color-modal-close-hover-bg);
+  border-color: var(--color-border);
+  color: var(--color-text);
+  opacity: 1;
+}
+
+.closeDanger {
+  background: var(--color-modal-close-danger-bg, #dc2626);
+  border-color: var(--color-modal-close-danger-border, #b91c1c);
+  color: #fff;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.closeDanger:hover:not(:disabled) {
+  background: var(--color-modal-close-danger-hover-bg, #b91c1c);
+  border-color: var(--color-modal-close-danger-hover-border, #991b1b);
+  color: #fff;
+}
+
+.headerTableHeader .closeDanger {
+  background: var(--color-modal-close-danger-bg, #dc2626);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.headerTableHeader .closeDanger:hover:not(:disabled) {
+  background: var(--color-modal-close-danger-hover-bg, #b91c1c);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+.headerSidebarDark .closeDanger {
+  background: var(--color-modal-close-danger-bg, #dc2626);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.headerSidebarDark .closeDanger:hover:not(:disabled) {
+  background: var(--color-modal-close-danger-hover-bg, #b91c1c);
+  color: #fff;
+}
+
+.body {
+  padding: 1.2rem 1.35rem 1.35rem;
+  overflow: auto;
+  background: var(--color-panel-surface-strong);
+}
+
+/* Sin scroll en el body; solo el contenido interno (ej. tabla del buscador) scrollea */
+.bodyNoScroll {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.panelWideMid.panelBodyNoScroll .body.bodyNoScroll {
+  flex: 0 1 auto;
+}
+.panelWideCompactList.panelWideMid.panelBodyNoScroll .body.bodyNoScroll {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 768px) {
+  .overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .overlayDense {
+    padding: 0;
+  }
+
+  .panel,
+  .panelWide,
+  .panelWideMid,
+  .panelWider,
+  .panelFull {
+    width: 100%;
+    max-height: 92vh;
+    min-height: 0;
+    border-radius: 8px 8px 0 0;
+    animation: none;
+  }
+
+  .panelWideCompactList.panelBodyNoScroll.panelWideMid {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 92vh;
+    min-height: 92vh;
+    max-height: 92vh;
+  }
+
+  .panelWideCompactList.panelWideMid.panelBodyNoScroll .body.bodyNoScroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panelWideCompactList.panelWideMid.panelBodyNoScroll .body.bodyNoScroll > * {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .body {
+    padding: 1rem 1rem 1.25rem;
+  }
+  .header {
+    padding: 0.85rem 1rem 0.75rem;
+  }
+
+  .overlayMobileCentered {
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+  }
+
+  .overlayMobileCentered:not(.overlayMobileCenteredNearFull) .panel {
+    width: min(94vw, 26rem);
+    max-width: min(94vw, 26rem);
+    min-width: 0;
+    max-height: min(88vh, 640px);
+    border-radius: var(--radius-md);
+  }
+
+  .overlayMobileCenteredNearFull {
+    padding: 0.5rem;
+  }
+
+  .overlayMobileCenteredNearFull
+    .panelWideCompactList.panelBodyNoScroll.panelWideMid {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: calc(100dvh - 1rem);
+    min-height: calc(100dvh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .overlayMobileCentered .panelFitContent.panelBodyNoScroll {
+    height: auto;
+    min-height: 0;
+  }
+
+  .overlayMobileCentered:not(.overlayMobileCenteredNearFull)
+    .panel.panelBodyNoScroll {
+    height: auto;
+    min-height: 0;
+    max-height: min(88vh, 640px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .overlayMobileCentered:not(.overlayMobileCenteredNearFull)
+    .panel.panelBodyNoScroll
+    .body.bodyNoScroll {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .overlayMobileCentered:not(.overlayMobileCenteredNearFull)
+    .panel.panelBodyNoScroll
+    .body.bodyNoScroll
+    > * {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .overlayMobileCentered .body {
+    padding: 0.65rem 0.75rem 0.75rem;
+  }
+
+  .overlayMobileCentered .header {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .overlayMobileCentered .headerSidebarDark .title {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+}
+
+@keyframes panelSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.overlay .panel {
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+.overlay .panel .header {
+  background: white;
+  color: var(--ink);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.overlay .panel .title {
+  font: 700 18px/1.3 var(--font-display);
+  color: var(--ink);
+}
+.overlay .panel .close {
+  background: var(--canvas);
+  color: var(--ink);
+  border: none;
+  border-radius: 9px;
+  min-width: 40px;
+  min-height: 40px;
+}
+.overlay[data-fullscreen] {
+  padding: 0;
+}
+.overlay[data-fullscreen] .panel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: none;
+  border-radius: 0;
+}
+.overlay[data-fullscreen] .panel .body > :first-child:not(:only-child) {
+  flex: none;
+}
+.overlay[data-fullscreen] .panel .body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.overlay[data-fullscreen] .panel .header {
+  padding: 6px 12px;
+}
+@media (max-width: 600px) {
+  .overlay .panel .close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .overlay .panel .body {
+    padding: 14px;
+  }
+  .overlay .panel .title {
+    font-size: 16px;
+  }
+  .overlay {
+    padding: 12px;
+  }
+}

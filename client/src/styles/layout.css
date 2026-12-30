@@ -1,0 +1,405 @@
+
+/* ── Página ───────────────────────────── */
+.page-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.page-wrap-narrow {
+  width: 100%;
+  max-width: 720px;
+  margin: 0;
+}
+
+/* Bloque fijo: título y filtros como tarjetas separadas sobre el canvas */
+.page-sticky {
+  position: sticky;
+  top: var(--sticky-top-bar-height, 48px);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-block-gap);
+  padding-bottom: 0;
+  margin-bottom: var(--page-block-gap);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.page-sticky > .page-header,
+.page-sticky > .filters-bar,
+.page-sticky > .filters-bar-pedidos {
+  margin-bottom: 0;
+}
+
+/* ── Header de página: título a la izquierda, acciones pegadas a la derecha (flex, como listados con toolbar). */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: var(--page-block-gap);
+  padding: 0.4rem 0.7rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Markup legacy sin .toolbar: reserva el slot derecho sin desplazar el título. */
+.page-header:not(:has(.toolbar))::after {
+  content: "";
+  flex: 0 0 var(--page-header-actions-min);
+  min-width: var(--page-header-actions-min);
+  pointer-events: none;
+}
+
+.page-sticky > .page-header {
+  align-self: stretch;
+}
+
+.page-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+.toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  min-height: 2.125rem;
+}
+
+/* Sin botones: mismo ancho de banda derecha que un toolbar típico; el título sigue pegado al padding izquierdo. */
+.toolbar:empty {
+  min-width: var(--page-header-actions-min);
+}
+
+/* ── Barra de filtros: compacta + filtros pegados al ancho de su input ──
+   1) Cada filter-group se ajusta al contenido (sin basis fijo de 200px),
+      por eso los inputs dejan de quedar "espaciados" entre sí.
+   2) Limpiar filtros se ancla SIEMPRE al extremo derecho mediante un
+      separador flex que ocupa todo el espacio sobrante. */
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.3rem 0.4rem;
+  margin-bottom: var(--page-block-gap);
+  padding: 0.4rem 0.7rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow-x: visible;
+  overflow-y: visible;
+}
+.filters-bar .filter-group {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
+}
+.filters-bar .filter-group--span-2 {
+  flex: 0 1 280px;
+  width: 280px;
+  max-width: 100%;
+}
+.filters-bar .filter-group--span-2 .form-input,
+.filters-bar .filter-group--span-2 .form-select {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+/* SearchInput wrap: por defecto es display:flex (block-level) y estira
+   al ancho del filter-group, creando un hueco fantasma. inline-flex hace
+   que se ajuste al ancho real del input. */
+.filters-bar .search-wrap {
+  display: inline-flex;
+  width: auto;
+}
+/* Limpiar filtros: empujado al extremo derecho del filters-bar.
+   `margin-left: auto` se respeta porque el resto de items NO crecen
+   (flex-grow: 0). Si el wrap manda al clear a una línea propia, también
+   queda alineado a la derecha porque ocupa todo el espacio a su izquierda. */
+.filters-bar .btn-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-left: auto;
+  align-self: flex-end;
+  order: 99;
+}
+
+/* Fechas + limpiar filtros juntos; el resumen de saldo/stock va aparte a la derecha. */
+.filters-bar .filters-bar-leading {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem 0.4rem;
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+.filters-bar .filters-bar-leading .btn-clear {
+  margin-left: 0;
+  order: 0;
+}
+.filters-bar > .filters-bar-stock-inline {
+  margin: 0 0 0 auto;
+  align-self: flex-end;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* Legacy: bloque derecho con clear + resumen (evitar en pantallas nuevas). */
+.filters-bar .filters-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-self: flex-end;
+}
+.filters-bar .filters-bar-actions .btn-clear {
+  margin-left: 0;
+  order: 0;
+}
+.filters-bar .filters-bar-actions .filters-bar-stock-inline {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.filters-bar .filters-bar-summary-label {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.filters-bar .filters-bar-stock-inline strong {
+  font-weight: 700;
+}
+
+@media (min-width: 992px) {
+  .filters-row-desktop {
+    flex-wrap: wrap !important;
+  }
+}
+.filters-bar-pedidos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.7rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-sm);
+}
+.filters-bar-pedidos .filter-group {
+  flex-shrink: 0;
+}
+.filters-bar-pedidos .daterangepicker-wrap.filters-bar-pedidos-daterange {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0;
+  margin-bottom: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.filters-bar-pedidos .daterangepicker-wrap.filters-bar-pedidos-daterange .daterangepicker-clear {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.btn-clear-sm {
+  padding: 0.4rem;
+  min-width: 2rem;
+  color: var(--color-text-muted);
+}
+.btn-clear-sm:hover {
+  color: var(--color-danger, #b91c1c);
+}
+
+/* Única fuente del switch desktop/móvil: data-mobile-layout (lo setea JS).
+   Las reglas base de arriba aplican siempre que no esté el atributo; no usar
+   media queries para este modal (evita desfasajes JS/CSS). */
+.data-table.data-table-selectable tbody tr {
+  cursor: pointer;
+}
+.data-table.data-table-selectable tbody tr:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.filter-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--color-text-muted);
+  line-height: 1.1;
+}
+
+/* Checkbox en barra de filtros: label arriba, checkbox abajo (ej. Bajo stock) */
+.filter-checkbox-below {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.filter-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-text);
+  user-select: none;
+}
+.filter-checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+.filter-checkbox-label span {
+  white-space: nowrap;
+}
+
+/* Inputs de filtro: ancho ajustado al contenido visible (placeholder /
+   opción seleccionada). Min-widths chicos para que filtros tipo
+   "Moneda" / "Sucursal" queden uno al lado del otro sin huecos. */
+.filters-bar .form-select {
+  width: auto;
+  min-width: 100px;
+  max-width: 200px;
+  min-height: var(--filter-input-height);
+  height: var(--filter-input-height);
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  box-sizing: border-box;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: var(--color-text);
+}
+.filters-bar .search-input,
+.filters-bar .form-input {
+  width: 18ch;
+  min-width: 110px;
+  max-width: 200px;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  min-height: var(--filter-input-height);
+  height: var(--filter-input-height);
+  padding: 0 0.5rem;
+  font-size: 0.72rem;
+  color: var(--color-text);
+  box-sizing: border-box;
+}
+.filters-bar .form-select:focus,
+.filters-bar .search-input:focus,
+.filters-bar .form-input:focus {
+  outline: none;
+  border-color: var(--form-focus-border, var(--color-primary));
+  box-shadow: 0 0 0 3px var(--form-focus-ring, var(--color-primary-focus));
+}
+.filters-bar .form-select:hover:not(:disabled):not(:focus),
+.filters-bar .search-input:hover:not(:disabled):not(:focus),
+.filters-bar .form-input:hover:not(:disabled):not(:focus) {
+  border-color: var(--color-input-border-hover);
+}
+
+.search-input {
+  padding: 0 0.55rem;
+  min-height: var(--input-height);
+  height: var(--input-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  background: #f1f4f8;
+  color: var(--color-text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 26ch;
+  min-width: 130px;
+  max-width: 250px;
+  box-sizing: border-box;
+}
+.search-input::placeholder {
+  color: var(--color-text-muted);
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-focus);
+}
+
+/* Limpiar filtros: compacto en barra de filtros */
+.filters-bar .btn-clear {
+  min-width: 0;
+  max-width: 150px;
+  min-height: var(--filter-input-height);
+  padding: 0 0.6rem;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+.btn-clear {
+  min-width: 130px;
+  max-width: 180px;
+  min-height: var(--btn-height);
+  padding: 0 0.8rem;
+  background: var(--btn-clear-bg);
+  color: var(--btn-clear-text);
+  border: 1px solid var(--btn-clear-border);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-align: center;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+}
+.filters-bar .btn-clear:hover:not(:disabled),
+.btn-clear:hover:not(:disabled) {
+  background: var(--btn-clear-hover);
+}
+
+/* Filtro fechas con atajos (última semana, último mes, último año) */
+.filtro-fechas-rango .filtro-fechas-atajos { flex-direction: column; }
+.filtro-fechas-rango .filtro-atajos-label { margin-bottom: 2px; }
+.filtro-atajos-btns { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }

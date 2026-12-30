@@ -1,0 +1,17 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/buttons.css';
+@import './styles/nav.css';
+@import './styles/navGroupIconSurface.css';
+@import './styles/layout.css';
+
+@import './styles/table.css';
+@import './styles/forms.css';
+@import './styles/import-page-layout.css';
+@import './styles/misc.css';
+@import './styles/responsive.css';

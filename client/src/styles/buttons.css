@@ -1,0 +1,177 @@
+/* ── Botones — estilo ERP: planos, sin gradientes ornamentales, jerarquía
+   por color (solo el primario lleva acento corporativo) y por icono. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: var(--btn-height);
+  padding: 0 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.005em;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+  box-shadow: var(--btn-face-shadow);
+}
+.btn:hover:not(:disabled)  { box-shadow: var(--btn-face-shadow-hover); }
+.btn:active:not(:disabled) { box-shadow: var(--btn-face-shadow-pressed); }
+.btn:disabled              { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.app-icon-asset {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  image-rendering: auto;
+  user-select: none;
+  pointer-events: none;
+}
+.btn-sm .app-icon-asset { width: 12px; height: 12px; }
+
+/* Cuando se usa icono directo en <button class="btn"> (sin wrapper .btn-icon),
+   forzamos centrado vertical consistente. */
+.btn > .app-icon-asset,
+.btn > svg {
+  display: block;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* El asset de Excel tiene un baseline visual apenas bajo; compensamos 1px. */
+.btn > .app-icon-asset[data-icon="excel"] {
+  transform: translateY(-1px);
+}
+
+/* ── Variantes neutras: comparten cara blanca con borde gris perla.
+   Se diferencian por hover y por icono asignado en TSX. ───────────────── */
+.btn-new      { background: var(--btn-new-bg);      color: var(--btn-new-text);      border-color: var(--btn-new-border); }
+.btn-new:hover:not(:disabled)      { background: var(--btn-new-hover); }
+
+.btn-edit     { background: var(--btn-edit-bg);     color: var(--btn-edit-text);     border-color: var(--btn-edit-border); }
+.btn-edit:hover:not(:disabled)     { background: var(--btn-edit-hover); }
+
+.btn-register { background: var(--btn-register-bg); color: var(--btn-register-text); border-color: var(--btn-register-border); }
+.btn-register:hover:not(:disabled) { background: var(--btn-register-hover); }
+
+.btn-columns  { background: var(--btn-columns-bg);  color: var(--btn-columns-text);  border-color: var(--btn-columns-border); }
+.btn-columns:hover:not(:disabled)  { background: var(--btn-columns-hover); }
+
+.btn-export   { background: var(--btn-export-bg);   color: var(--btn-export-text);   border-color: var(--btn-export-border); }
+.btn-export:hover:not(:disabled)   { background: var(--btn-export-hover); }
+
+.btn-catalog-pdf { background: var(--btn-catalog-pdf-bg); color: var(--btn-catalog-pdf-text); border-color: var(--btn-catalog-pdf-border); }
+.btn-catalog-pdf:hover:not(:disabled) { background: var(--btn-catalog-pdf-hover); }
+
+.btn-ghost    { background: var(--btn-ghost-bg);    color: var(--btn-ghost-text);    border-color: var(--btn-ghost-border); }
+.btn-ghost:hover:not(:disabled)    { background: var(--btn-ghost-hover); }
+
+/* ── Variante peligrosa: rojo sobrio en texto/borde, sin fondo saturado. */
+.btn-delete {
+  background: var(--btn-delete-bg);
+  color: var(--btn-delete-text);
+  border-color: var(--btn-delete-border);
+}
+.btn-delete:hover:not(:disabled) {
+  background: var(--btn-delete-hover);
+  border-color: var(--btn-delete-border);
+}
+
+/* ── Primario: cara neutra (tokens --btn-primary-* alineados a --btn-new-*). */
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary-border);
+  box-shadow: var(--btn-face-shadow);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-border);
+  box-shadow: var(--btn-face-shadow-hover);
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--btn-primary-active);
+  border-color: var(--btn-primary-border);
+  box-shadow: var(--btn-face-shadow-pressed);
+}
+
+/* Cancelar / volver en footers de formularios y modales: cara neutra del sistema. */
+.modal-form-actions .btn-ghost,
+.plantilla-fields-actions-spread .btn-ghost {
+  background: var(--btn-ghost-bg);
+  color: var(--btn-ghost-text);
+  border-color: var(--btn-ghost-border);
+}
+.modal-form-actions .btn-ghost:hover:not(:disabled),
+.plantilla-fields-actions-spread .btn-ghost:hover:not(:disabled) {
+  background: var(--btn-ghost-hover);
+  border-color: var(--btn-ghost-border);
+}
+.btn-add-line {
+  background: var(--btn-new-bg);
+  color: var(--btn-new-text);
+  border-color: var(--btn-new-border);
+}
+.btn-add-line:hover:not(:disabled) {
+  background: var(--btn-new-hover);
+  color: var(--btn-new-text);
+}
+
+.btn-sm {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.74rem;
+  border-radius: var(--radius-sm);
+  gap: 0.24rem;
+}
+
+/* Botón icon-only estándar para acciones de filas (Editar/Eliminar/Ver/Exportar).
+   Debe verse igual en todo el sistema, con fondo visible y borde suave. */
+.btn-icon-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--btn-face-border);
+  background: var(--btn-face-bg-top);
+  color: var(--btn-face-text);
+  box-shadow: var(--btn-face-shadow);
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+.btn-icon-only:hover:not(:disabled) {
+  background: var(--btn-face-hover-top);
+  box-shadow: var(--btn-face-shadow-hover);
+}
+.btn-icon-only:active:not(:disabled) {
+  box-shadow: var(--btn-face-shadow-pressed);
+}
+.btn-icon-only:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-whatsapp {
+  background: var(--btn-face-bg-top);
+  border-color: var(--btn-face-border);
+  color: var(--btn-whatsapp-icon);
+}
+.btn-whatsapp:hover:not(:disabled) {
+  background: var(--btn-face-hover-top);
+  border-color: var(--btn-face-border);
+  color: var(--btn-whatsapp-icon);
+}

@@ -1,0 +1,181 @@
+.shell {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--canvas);
+  font: 14px/1.5 var(--font-body);
+  color: var(--ink);
+}
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: white;
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  padding: 26px 15px 16px;
+  overflow-y: auto;
+}
+.brand {
+  padding: 0 12px 24px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.brand span:last-child,
+.rail h2 {
+  font: 700 10.5px/1.4 var(--font-body);
+  letter-spacing: 0.13em;
+  color: var(--secondary);
+  text-transform: uppercase;
+}
+.brand span:last-child:before {
+  display: inline-block;
+  content: "";
+  width: 16px;
+  height: 4px;
+  margin: 0 7px 2px 0;
+  border-radius: 4px;
+  background: var(--postal);
+}
+.rail nav {
+  flex: 1;
+}
+.rail section {
+  margin: 30px 0;
+}
+.rail h2 {
+  margin: 0 13px 10px;
+}
+.dest,
+.user button,
+.dock button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font: 500 14px/1.2 var(--font-body);
+  color: var(--secondary);
+  text-decoration: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dest:hover,
+.user button:hover,
+.dock button:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.dest[aria-current],
+.dock button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 700;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.user > span {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.user > div {
+  min-width: 0;
+  flex: 1;
+}
+.user strong,
+.user small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.user small {
+  color: var(--secondary);
+  font-size: 11px;
+  margin-top: 3px;
+}
+.user button {
+  padding: 0 10px;
+}
+.main {
+  min-width: 0;
+  padding: 22px clamp(18px, 3vw, 52px) 38px;
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+}
+.crumbs {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.crumbs a {
+  font-weight: 400;
+  color: var(--secondary);
+  text-decoration: none;
+  margin-right: 6px;
+}
+.crumbs a:hover {
+  text-decoration: underline;
+}
+.dock {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .shell {
+    display: block;
+    --dock: calc(70px + env(safe-area-inset-bottom));
+  }
+  .rail,
+  .crumbs {
+    display: none;
+  }
+  .dock {
+    position: fixed;
+    z-index: 985;
+    inset: auto 0 0;
+    background: white;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-evenly;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    gap: 2px;
+  }
+  .dock .dest,
+  .dock button {
+    flex: 1;
+    max-width: 170px;
+    min-height: 56px;
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  .main {
+    padding: 16px 14px calc(var(--dock) + 22px);
+  }
+  .user button {
+    min-width: 44px;
+  }
+}

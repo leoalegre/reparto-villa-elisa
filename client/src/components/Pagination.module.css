@@ -1,0 +1,164 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  font-size: 0.78rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.info {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 150px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.navBtn {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  gap: 0;
+  flex: 0 0 28px;
+}
+
+.navBtn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.navBtn:disabled {
+  opacity: 0.4;
+}
+
+.pageInfo {
+  padding: 0 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pageInfo strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Selector de filas: toggle group estilo segmented control. El activo
+   usa el primario corporativo (no negro skeuomorphic). */
+.sizeSelector {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sizeLabel {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin-right: 0.3rem;
+  white-space: nowrap;
+}
+
+.sizeBtn {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 0.55rem;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sizeBtnActive {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-btn-primary) !important;
+  font-weight: 700;
+}
+.sizeBtnActive:hover:not(:disabled) {
+  background: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .info {
+    width: 100%;
+    text-align: center;
+  }
+
+  .nav,
+  .sizeSelector {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.bar:global(.pagination-bar) {
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--curve);
+  border: 1px solid var(--rule);
+  box-shadow: var(--soft-shadow);
+  padding: 10px 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bar .info,
+.bar .sizeLabel,
+.bar .pageInfo,
+.bar .pageInfo strong {
+  font: 500 12px var(--font-body);
+  color: var(--secondary);
+}
+.bar.bar button {
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  padding: 5px 8px;
+  min-height: 32px;
+}
+.bar.bar button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--postal);
+}
+@media (max-width: 850px) {
+  .bar:global(.pagination-bar) {
+    flex-direction: column;
+  }
+  .bar.bar button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .bar .nav {
+    justify-content: center;
+    gap: 3px;
+  }
+  .bar .pageInfo {
+    padding: 0 5px;
+  }
+}

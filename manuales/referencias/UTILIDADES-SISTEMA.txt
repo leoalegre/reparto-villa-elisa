@@ -1,0 +1,81 @@
+ARCHIVO HISTÓRICO. Los nombres de archivos y módulos pertenecen al sistema anterior. Ver 00-INDICE.md para el contrato actual.
+
+# Utilidades del sistema — guía corta
+
+**Fuente de verdad:** los archivos bajo `client/src/utils/` y `server/src/utils/` de este repo. Si algo no está listado aquí, **no asumir** que existe (LINEA_UNICA puede mencionar utilidades de otros despliegues).
+
+**Reglas para agentes**
+
+1. **Antes de crear un helper nuevo:** buscar en esta lista y en `IA-REGLAS-RIGUROSAS.md` §10.
+2. **No mezclar capas:** validación Zod va en `client/src/schemas/` o `server/src/schemas/`, no en `utils/`. Fetch y caché van en `hooks/` + `api/`, no en `utils/`.
+3. **Front vs back:** `currencyConversion.ts` existe en **client** y **server**; la API no es idéntica (el servidor puede lanzar `ValidationError`).
+4. **No inventar utilidades:** si un helper no está en esta tabla y tampoco aparece por búsqueda real en el repo, no asumirlo ni citarlo en código, prompts o documentación. Primero verificar si ya existe con otro nombre; si no existe, recién ahí crearlo o documentar la ausencia.
+
+---
+
+## Frontend — `client/src/utils/`
+
+| Archivo | Uso |
+|--------|-----|
+| **`constantes.ts`** | Textos de toast, confirmaciones y permisos (`MSG_*`, `CONFIRM_*`, `MSJ_SIN_PERMISO`). **No** hardcodear esos mensajes en páginas. |
+| **`zodFieldErrors.ts`** | Formularios con Zod: `getZodFieldErrors`, `getFieldErrorProps`, `clearFieldError`, tipo `FieldErrors`. **Único** sistema de errores inline en forms (ver IA-REGLAS §3). |
+| **`formatters.ts`** | `formatFecha`, `labelTipo`, `toNum`, valores para `<input type="date">` / `datetime-local` (`toDateInput`, `toDateTimeInput`, `fromDateTimeInput`, etc.). |
+| **`formatMoneda.ts`** | `formatMonedaAr`, `formatMonedaUsd`, `formatImporteArNumero`, `formatImporteArForEdit` (sin miles ni decimales forzados; para enfocar inputs), `formatCantidadAr` (sin símbolo monetario), `parseMonedaAr`, `parseImporteArArgentina`, `parseMonedaUsdSigned` (USD con convención AR; signo permitido para ajustes). |
+| **`dateRanges.ts`** | Rangos y fechas en `YYYY-MM-DD` para filtros (`rangoEsteMes`, `hoy`, `rangoAyer`, …). |
+| **`vistaColumns.ts`** | Columnas configurables: `resolveVisibleColumns` + tipo `VistaColumnDef` (datos de `useColumnasVista` / API). |
+| **`exportXlsx.ts`** | `exportarXlsx`, plantillas de importación por dominio (`descargarPlantillaImportacionProductos*`), constante `PLANTILLA_IMPORT_CLAVE`. Exportaciones pesadas: combinar con `useWait` (IA-REGLAS §9.3). |
+| **`gastoImportXlsx.ts`** | Importación de gastos desde planilla local: `descargarPlantillaImportacionGastos`, `parseImportacionGastos`. Usa `xlsx` del lado cliente para leer el archivo antes de enviarlo al backend. |
+| **`cuentaCorrientePdfModel.ts`** | Modelo y helpers del PDF de cuenta corriente / consignación / caja (`CuentaCorrientePdfModel`, colores de saldo). |
+| **`exportVentaReciboFromHtml.ts`** | HTML → PDF (`html2canvas` + `jspdf`, excepción §9.8): recibo vertical y cuenta corriente horizontal (`orientation: "landscape"`). Usar con `useWait` en el modal. |
+| **`ventaReciboTheme.ts`** | Textos fijos de marca del recibo (`VENTA_RECIBO_THEME`). |
+| **`filterOptions.ts`** | Catálogos y filtros para desplegables: `toSearchableOptions` (API `{ id, nombre }` → `SearchableOptionSelect`), `shouldShowAllFilterOption`. Ver IA-REGLAS §12. |
+| **`modalFormState.ts`** | Helpers para formularios con fecha/hora y limpieza de errores (`createDateTimeFormDefaults`, `splitDateTimeForForm`, `updateFormField`, `updateFormPatch`, `parseDecimalPreview`). |
+| **`currencyConversion.ts`** | `roundMoney2`, `normalizeSupportedCurrency`, `convertArsUsd` — **UI**; no lanza por cotización inválida (puede devolver `0`). |
+| **`passwordSuggest.ts`** | `sugerirContraseña` — flujos que proponen clave temporal. |
+| **`historialSummaries.ts`** | Barra de totales en historiales: `HistorialSumFieldDef`, `formatHistorialSummaryItems`, `sumImporteTotalByMoneda`, defs `IMPORTE_*_BY_MONEDA`, `SALDO_BY_MONEDA`, `PRODUCTO_INVENTARIO_MOVIMIENTOS_SUMMARY_DEFS`, `PROVEEDOR_CC_DETALLE_SALDO_SUMMARY_DEFS`, previsiones pendientes. Ver [HISTORIAL-SUMATORIAS.md](HISTORIAL-SUMATORIAS.md). |
+
+**Componentes UI relacionados (no son `utils/`):** `SearchableOptionSelect` en `client/src/components/ui/SearchableOptionSelect.tsx` — desplegable buscable estándar para catálogos y filtros (usar con `toSearchableOptions`). `HistorialSummariesBar` en `client/src/components/ui/HistorialSummariesBar.tsx` — chips + meta para totales del filtro completo. `PageHeader` en `client/src/components/ui/PageHeader.tsx` — título + slot `.toolbar` (ancho fijo aunque no haya botones).
+
+**Hooks relacionados (no son `utils/`):** `useExportXlsx` usa `exportarXlsx`; listados usan `useSort`, `usePagination`, `useListFilters` en `client/src/hooks/`; resúmenes de historial usan `useHistorialResumen` (`client/src/hooks/useHistorialResumen.ts`).
+
+---
+
+## Backend — `server/src/utils/`
+
+| Archivo | Uso |
+|--------|-----|
+| **`errores.ts`** | Constantes `ERR_*` — **todo** mensaje de error al cliente debe pasar por aquí (routes/services). |
+| **`AppError.ts`** | `AppError`, `ValidationError`, `NotFoundError`, `UnauthorizedError`, `ForbiddenError` — lanzar estos; el `errorHandler` responde. |
+| **`validacion.ts`** | `parseIdParam` (params `:id`), `parsePaginationSort` (query de listados: limit, offset, sortBy, sortOrder). **Prohibido** inventar otro esquema de paginación (IA-REGLAS §5). |
+| **`constants.ts`** | `MAX_PAGE_SIZE`, `safePagination`, `ID_ROL_ADMIN`, límites de listas. |
+| **`auditFields.ts`** | `auditFieldsForCreate` / `auditFieldsForUpdate` — entidades con quién/cuándo registró o modificó; la ruta pasa `userId`, el service los mezcla en `data` (IA-REGLAS §9.9). |
+| **`nombreMovimiento.ts`** | `NombreMovimiento` (IDs fijos), `labelNombreMovimiento`, `resolveNombreMovimientoId` — polimorfismo por `IdNombreMov` en caja/CC/inventario (IA-REGLAS §9.10). |
+| **`dateTimeArgentina.ts`** | Fechas **naive** de negocio como hora Argentina en `@db.DateTime`: componentes UTC del `Date` = reloj de pared (sin offset ±3h). `parseNaiveDateTimeAsArgentina`, `parseArgentinaDateBoundary`, `formatArgentinaDateTime`, `formatArgentinaDateOnly`, `nowArgentinaAsStoredDate` para auditoría/“ahora”. **No** usar `new Date()` crudo en columnas de negocio ni en `formatArgentinaDateTime` para esos campos. |
+| **`queryHelpers.ts`** | `buildContainsFilter` — filtros `contains` en Prisma por campo + texto opcional. |
+| **`wordMatch.ts`** | `mysqlWordBoundaryRegex` — búsqueda prefijo palabra + insensible a tildes (MySQL `REGEXP`). |
+| **`currencyConversion.ts`** | Misma idea que en client; `convertArsUsd` lanza `ValidationError(ERR_COTIZACION_INVALIDA)` si falta cotización válida entre monedas distintas. |
+| **`ventaTotales.ts`** | `totalesCabeceraFromLineasVentas`, `findVentaTotalesIncoherencias` — validación servidor de totales de venta vs líneas (espejo front `ventaCompraLineaBuilder`). |
+
+**Fuera de `utils/` pero imprescindibles en back**
+
+- **`server/src/lib/auditLog.ts`** — `logAudit` en mutaciones que lo requieran (IA-REGLAS §6).
+- **`server/src/lib/logger.ts`** — logging servidor.
+- **`server/src/middleware/validate.ts`** — `validateBody` / `validateQuery` con Zod de `server/src/schemas/`.
+
+---
+
+## Errores frecuentes (evitar)
+
+- Crear `formatFecha` / `formatMoneda` / helpers de error de formulario **duplicados**.
+- Poner lógica de negocio **pesada** en `utils/` — va en `services/` (back) o `hooks/` / `services/` (front).
+- Usar **`parseLimitOffset`** — **no existe**; usar `parsePaginationSort`.
+- Confundir **`schemas/`** con **`utils/`** — Zod de entrada vive en `schemas/`.
+- Nombrar `dateHelpers.ts`, `columnHelpers.ts` u otros archivos heredados de otros despliegues si no existen en este repo actual.
+
+---
+
+## Lectura relacionada
+
+- `manuales/LINEA_UNICA_FULLSTACK.md` — arquitectura y §7 resumido.
+- `manuales/HISTORIAL-SUMATORIAS.md` — barra de totales en historiales (`DataTable` + `/resumen` por módulo).
+- `manuales/IA-REGLAS-RIGUROSAS.md` — §3 forms, §5–6 back, §10 tabla ampliada de front utils.

@@ -1,0 +1,10 @@
+name: correo-villa-elisa
+services:
+  rutas:
+    image: ghcr.io/project-osrm/osrm-backend@sha256:e1929ae2818226284d7ef007329098a30851c11528ab3712bc9c8d68da78278b
+    restart: unless-stopped
+    volumes:
+      - ./red:/data:ro
+    ports:
+      - "127.0.0.1:${OSRM_PORT:-5017}:5000"
+    command: ["osrm-routed","--verbosity","WARNING","--algorithm","mld","--max-table-size","501","--max-viaroute-size","501","/data/villa.osrm"]

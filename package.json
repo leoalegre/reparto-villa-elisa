@@ -1,16 +1,17 @@
 {
-  "name": "reparto-villa-elisa",
-  "private": true,
+  "name": "web-correo-villa-elisa",
   "version": "1.0.0",
-  "description": "PDF del recorrido de reparto en Villa Elisa",
-  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "pdfkit": "^0.16.0"
+    "setup": "npm ci --prefix server && npm ci --prefix client",
+    "dev": "node scripts/run.mjs",
+    "start": "node server/dist/index.js",
+    "db:init": "npm run db:generate --prefix server && npm run db:migrate:deploy --prefix server && npm run db:seed --prefix server",
+    "verify": "node scripts/verify-webbase.mjs && npm run ejemplos:verify",
+    "verify:typecheck": "node scripts/verify-webbase.mjs --typecheck-only",
+    "verify:build": "node scripts/verify-webbase.mjs --build-only",
+    "pack-deploy": "node scripts/pack.mjs",
+    "ejemplos": "npm run ejemplos --prefix client",
+    "ejemplos:verify": "npm run ejemplos:verify --prefix client"
   }
 }

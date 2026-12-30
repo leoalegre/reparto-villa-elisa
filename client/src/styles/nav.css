@@ -1,0 +1,103 @@
+/* ── Breadcrumbs ──────────────────────── */
+.breadcrumbs {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+  padding: 0.15rem 0;
+}
+.breadcrumbs-sep { margin: 0 0.35rem; color: #94a3b8; font-weight: 500; }
+.breadcrumbs-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+.breadcrumbs-link:hover { text-decoration: underline; color: var(--color-primary-hover); }
+.breadcrumbs-current { font-weight: 700; color: var(--color-text); letter-spacing: 0.01em; }
+
+/* ── Breadcrumbs sutil (barra superior) ──────────────────────────────────────── */
+.breadcrumbs-cards {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-family: var(--font-body);
+  color: #64748b;
+}
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.breadcrumb-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.4rem;
+  color: #cbd5e1;
+  font-weight: 400;
+  font-size: 0.7em;
+  flex-shrink: 0;
+}
+
+/* Enlaces: texto discreto */
+.breadcrumb-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.breadcrumb-chip-link {
+  color: #64748b;
+}
+.breadcrumb-chip-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Página actual: solo negrita, sin fondo */
+.breadcrumb-chip-current {
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Barra superior fija */
+.sticky-top-bar .breadcrumbs-cards { margin-bottom: 0; padding: 0; }
+.sticky-top-bar .breadcrumbs { margin-bottom: 0; padding: 0; }
+
+.menu-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: var(--btn-height);
+  padding: 0 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--btn-ghost-text);
+  background: var(--btn-ghost-bg);
+  border: 1px solid var(--btn-ghost-border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: var(--btn-face-shadow);
+  flex-shrink: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu-back-btn:hover {
+  background: var(--btn-ghost-hover);
+  border-color: var(--btn-ghost-border);
+  color: var(--btn-ghost-text);
+  box-shadow: var(--btn-face-shadow-hover);
+}

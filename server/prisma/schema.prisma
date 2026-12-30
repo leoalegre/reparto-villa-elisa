@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Modulo {
+  id        Int             @id @default(autoincrement()) @map("Id")
+  nombre    String          @map("Nombre") @db.VarChar(100)
+  funciones ModuloFuncion[]
+
+  @@index([nombre])
+  @@map("modulos")
+}
+
+model ModuloFuncion {
+  id         Int          @id @default(autoincrement()) @map("Id")
+  idModulo   Int          @map("IdModulo")
+  nombre     String       @map("Nombre") @db.VarChar(100)
+  codigo     String       @map("Codigo") @db.VarChar(50)
+  orden      Int          @map("Orden")
+  modulo     Modulo       @relation(fields: [idModulo], references: [id], onDelete: Cascade)
+  rolFuncion RolFuncion[]
+
+  @@unique([codigo])
+  @@index([idModulo])
+  @@index([nombre])
+  @@map("modulosfunciones")
+}
+
+model Rol {
+  id           Int          @id @default(autoincrement()) @map("Id")
+  nombre       String       @map("Nombre") @db.VarChar(100)
+  rolFunciones RolFuncion[]
+  usuarios     Usuario[]
+
+  @@index([nombre])
+  @@map("roles")
+}
+
+model RolFuncion {
+  id        Int           @id @default(autoincrement()) @map("Id")
+  idRol     Int           @map("IdRol")
+  idFuncion Int           @map("IdFuncion")
+  rol       Rol           @relation(fields: [idRol], references: [id], onDelete: Cascade)
+  funcion   ModuloFuncion @relation(fields: [idFuncion], references: [id], onDelete: Cascade)
+
+  @@unique([idRol, idFuncion])
+  @@index([idFuncion])
+  @@map("rolesfunciones")
+}
+
+model UsuariosEstado {
+  id       Int       @id @default(autoincrement()) @map("Id")
+  nombre   String    @map("Nombre") @db.Text
+  usuarios Usuario[]
+
+  @@index([nombre(length: 100)])
+  @@map("usuariosestados")
+}
+
+model Usuario {
+  id                  Int                     @id @default(autoincrement()) @map("Id")
+  nombre              String                  @map("Nombre") @db.Text
+  usuario             String                  @unique @map("Usuario") @db.VarChar(100)
+  email               String?                 @map("Email") @db.VarChar(150)
+  clave               String                  @map("Clave") @db.Text
+  idRol               Int                     @map("IdRol")
+  idEstado            Int                     @map("IdEstado")
+  rol                 Rol                     @relation(fields: [idRol], references: [id])
+  estado              UsuariosEstado          @relation(fields: [idEstado], references: [id])
+  vistasColumnas      UsuariosVistasColumna[]
+  recuperacionesClave RecuperacionClave[]
+  repartos            Reparto[]               @relation("creador")
+  bajas               Reparto[]               @relation("baja")
+  domicilios          DomicilioVerificado[]
+
+  @@index([idRol])
+  @@index([idEstado])
+  @@index([nombre(length: 100)])
+  @@map("usuarios")
+}
+
+model RecuperacionClave {
+  id        Int      @id @default(autoincrement()) @map("Id")
+  token     String   @unique @map("Token") @db.VarChar(64)
+  idUsuario Int      @map("IdUsuario")
+  expiraEn  DateTime @map("ExpiraEn") @db.DateTime
+  usado     Boolean  @default(false) @map("Usado")
+  usuario   Usuario  @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+
+  @@index([idUsuario, usado, expiraEn])
+  @@map("usuarios_recuperacion_clave")
+}
+
+model Vista {
+  id               Int                     @id @default(autoincrement()) @map("Id")
+  nombre           String                  @map("Nombre") @db.Text
+  columnas         VistaColumna[]
+  usuariosColumnas UsuariosVistasColumna[]
+
+  @@index([nombre(length: 100)])
+  @@map("vistas")
+}
+
+model VistaColumna {
+  id               Int                     @id @default(autoincrement()) @map("Id")
+  idVista          Int                     @map("IdVista")
+  nombre           String                  @map("Nombre") @db.Text
+  codigo           String?                 @map("Codigo") @db.VarChar(100)
+  mostrar          Boolean                 @map("Mostrar")
+  orden            Int                     @map("Orden")
+  vista            Vista                   @relation(fields: [idVista], references: [id], onDelete: Cascade)
+  usuariosColumnas UsuariosVistasColumna[]
+
+  @@unique([idVista, codigo])
+  @@index([idVista])
+  @@map("vistascolumnas")
+}
+
+model UsuariosVistasColumna {
+  id             Int          @id @default(autoincrement()) @map("Id")
+  idUsuario      Int          @map("IdUsuario")
+  idVista        Int          @map("IdVista")
+  idVistaColumna Int          @map("IdVistaColumna")
+  nombre         String       @map("Nombre") @db.Text
+  ancho          Decimal      @map("Ancho") @db.Decimal(10, 2)
+  mostrar        Boolean      @map("Mostrar")
+  orden          Int          @map("Orden")
+  usuario        Usuario      @relation(fields: [idUsuario], references: [id], onDelete: Cascade)
+  vista          Vista        @relation(fields: [idVista], references: [id], onDelete: Cascade)
+  vistaColumna   VistaColumna @relation(fields: [idVistaColumna], references: [id], onDelete: Cascade)
+
+  @@unique([idUsuario, idVista, idVistaColumna])
+  @@map("usuariosvistascolumnas")
+}
+
+model Reparto {
+  id              Int             @id @default(autoincrement())
+  fecha           DateTime        @db.Date
+  referencia      String          @db.VarChar(120)
+  creadorId       Int
+  creador         Usuario         @relation("creador", fields: [creadorId], references: [id])
+  version         Int             @default(1)
+  estado          String          @default("BORRADOR") @db.VarChar(12)
+  origen          Json
+  mapa            String          @db.VarChar(40)
+  recorrido       Json?
+  metodo          String?         @db.VarChar(30)
+  metros          Int?
+  segundos        Int?
+  cantidadPedidos Int
+  cantidadParadas Int
+  paradas         RepartoParada[]
+  anuladoPor      Int?
+  autorBaja       Usuario?        @relation("baja", fields: [anuladoPor], references: [id])
+  anuladoEn       DateTime?
+
+  @@index([fecha, id])
+  @@index([estado, fecha, id])
+  @@map("repartos")
+}
+
+model RepartoParada {
+  id        String          @id @db.Char(36)
+  repartoId Int
+  reparto   Reparto         @relation(fields: [repartoId], references: [id], onDelete: Cascade)
+  clave     String          @db.VarChar(200)
+  acceso    String          @db.VarChar(50)
+  punto     Json?
+  ubicacion String          @db.VarChar(16)
+  orden     Int?
+  vial      Json?
+  pedidos   RepartoPedido[]
+
+  @@unique([repartoId, orden])
+  @@map("repartosparadas")
+}
+
+model RepartoPedido {
+  id        Int           @id @default(autoincrement())
+  paradaId  String        @db.Char(36)
+  parada    RepartoParada @relation(fields: [paradaId], references: [id], onDelete: Cascade)
+  fila      Int
+  numero    String        @db.VarChar(80)
+  cliente   String        @db.VarChar(180)
+  original  String        @db.VarChar(300)
+  direccion String        @db.VarChar(300)
+
+  @@index([paradaId])
+  @@map("repartospedidos")
+}
+
+model DomicilioVerificado {
+  clave       String   @id @db.VarChar(200)
+  punto       Json
+  revision    Int      @default(1)
+  usuarioId   Int
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+  actualizado DateTime @updatedAt
+
+  @@map("domiciliosverificados")
+}

@@ -1,0 +1,30 @@
+.wrap {
+  padding: 2rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 1rem;
+  color: var(--color-danger-text);
+  font-family: var(--font-body);
+}
+
+.message {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+}
+
+.retry {
+  padding: 0.5rem 1.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.retry:hover {
+  background: var(--color-primary-hover);
+}

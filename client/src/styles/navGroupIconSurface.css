@@ -1,0 +1,23 @@
+/* Superficie de icono por grupo de menú — misma paleta que Layout.module.css (layoutNavTrial). */
+.navGroupIconSurface {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.navGroupIconSurface svg {
+  color: inherit;
+}
+
+.navGroupIconSurface--tile {
+  width: clamp(2.75rem, 10vw, 3.5rem);
+  height: clamp(2.75rem, 10vw, 3.5rem);
+  flex-shrink: 0;
+}
+
+.navGroupIconSurface--tile svg {
+  width: clamp(1.25rem, 4vw, 1.75rem);
+  height: clamp(1.25rem, 4vw, 1.75rem);
+}

@@ -1,2 +1,11 @@
 node_modules/
-.tile-cache/
+dist/
+_deploy/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+coverage/
+.local/
+deploy/red/
+/idea vieja/

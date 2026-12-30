@@ -1,0 +1,19 @@
+// Ejemplo documental. No forma parte de la migración.
+model Documento {
+  id Int @id @default(autoincrement())
+  fecha DateTime @db.Date
+  referencia String
+  responsable String
+  notas String @db.Text
+  lineas Linea[]
+  @@index([fecha, id])
+}
+model Linea {
+  id Int @id @default(autoincrement())
+  documentoId Int
+  documento Documento @relation(fields:[documentoId],references:[id],onDelete:Cascade)
+  nombre String
+  cantidad Decimal @db.Decimal(12,2)
+  valor Decimal @db.Decimal(16,2)
+  @@index([documentoId])
+}

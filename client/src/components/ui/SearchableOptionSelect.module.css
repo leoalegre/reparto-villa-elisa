@@ -1,0 +1,122 @@
+.wrap {
+  position: relative;
+  width: 100%;
+}
+
+.trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+}
+
+.triggerText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--color-primary);
+  opacity: 1;
+  filter: drop-shadow(0 0 0.2rem rgba(90, 110, 181, 0.18));
+}
+
+/* fixed + top/left/width/maxHeight inline (portal a body: evita overflow:hidden en .filters-bar).
+   Debe quedar por encima del overlay de Modal (10400) y por debajo de Toast (10500). */
+.panel {
+  position: fixed;
+  z-index: 10450;
+  box-sizing: border-box;
+  background: var(--color-panel-surface-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--overlay-shadow-lg);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.search {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.option {
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-text);
+}
+
+.option:hover,
+.option:focus-visible {
+  background: var(--color-bg-subtle);
+  outline: none;
+}
+
+.option[aria-selected="true"] {
+  background: var(--color-primary-muted);
+  font-weight: 600;
+}
+
+.option[data-highlighted="true"] {
+  background: var(--color-bg-subtle);
+  outline: 1px solid var(--color-border);
+  outline-offset: -1px;
+}
+
+.emptyHint {
+  margin: 0;
+  padding: 0.35rem 0.5rem 0.15rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.panel .option {
+  color: var(--ink);
+  min-height: 38px;
+}
+.panel .option[aria-selected="true"] {
+  background: var(--tint);
+}
+@media (max-width: 850px) {
+  .panel .option {
+    min-height: 44px;
+  }
+  .panel .search {
+    font-size: 16px;
+  }
+}

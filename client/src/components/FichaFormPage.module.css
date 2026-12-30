@@ -1,0 +1,392 @@
+/**
+ * Shell compartido para fichas ABM en ruta propia (canvas suave + tarjeta blanca elevada).
+ */
+
+.pageWrap {
+  padding: 0.5rem 0.65rem 0.85rem;
+}
+
+.pageBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-top: var(--page-block-gap);
+}
+
+/* Marco exterior para fichas con pestañas: centra el bloque en el canvas gris. */
+.fichaTabbedFrame {
+  width: 100%;
+  max-width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: 1rem 1.15rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+}
+
+.fichaTabbedFrame .cardTabbed {
+  gap: 1rem;
+  padding: 0;
+  background: transparent;
+}
+
+.fichaTabbedFrame .cardTitle {
+  margin: 0 0 0.15rem;
+  padding: 0.85rem 0;
+  border-radius: 0;
+}
+
+.fichaTabbedFrame .cardTabbed .fichaTabShell {
+  margin: 0;
+}
+
+.fichaTabbedFrame .formActions {
+  margin-top: 0.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+/* Ficha con pestañas: sin marco exterior (el borde lo aporta el panel activo). */
+.cardTabbed {
+  border: none;
+  box-shadow: none;
+}
+
+.cardTabbed .cardTitle {
+  margin-bottom: 0;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin: -1.25rem -1.25rem 0.15rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.fichaTitle {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sidebar-text-strong, #111827);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-align: left;
+}
+.fichaTabShell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding-top: 0.2rem;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cardTabbed .fichaTabShell {
+  margin: 0 -1.25rem 0;
+}
+
+.fichaTabShell .fichaTabs {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.2rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.fichaTabShell .fichaTabs::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-panel-border);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fichaTabShell .fichaTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.5rem 1.15rem 0.52rem;
+  border: 1px solid var(--color-panel-border);
+  border-bottom: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.fichaTabShell .fichaTab:hover:not(.fichaTabActive) {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+}
+
+.fichaTabShell .fichaTab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  z-index: 3;
+}
+
+.fichaTabShell .fichaTabActive {
+  margin-bottom: -1px;
+  padding-bottom: calc(0.52rem + 1px);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  border-bottom-color: var(--color-surface-elevated);
+  font-weight: 600;
+  z-index: 2;
+}
+
+.fichaTabPanel {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  margin-top: -1px;
+  border: 1px solid var(--color-panel-border);
+  border-top: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+  background: var(--color-surface-elevated);
+  box-shadow: none;
+}
+
+.fichaTabShell:has(.fichaTabActive:last-of-type) .fichaTabPanel {
+  border-radius: var(--radius-md);
+}
+
+.fichaTabPanel[hidden] {
+  display: none !important;
+}
+
+.fichaFormBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.gridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.rowLocalidadCp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 7rem);
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.rowLocalidadCp > :global(.form-field) {
+  min-width: 0;
+}
+
+.fullRow {
+  grid-column: 1 / -1;
+}
+
+.card :global(.form-label) {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.card :global(.form-input),
+.card :global(.form-select),
+.card :global(input:not([type="checkbox"]):not([type="radio"])),
+.card :global(textarea),
+.card :global(select) {
+  background: #fff !important;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.card :global(.form-input:focus),
+.card :global(.form-select:focus),
+.card :global(input:focus),
+.card :global(textarea:focus),
+.card :global(select:focus) {
+  border-color: var(--form-focus-border, var(--color-primary));
+  box-shadow: 0 0 0 2px var(--form-focus-ring, var(--color-primary-focus));
+}
+
+.card :global(.form-input--error),
+.card :global(.form-input.form-input--error),
+.card :global(.form-select.form-input--error),
+.card :global(input.form-input--error),
+.card :global(textarea.form-input--error) {
+  border-color: var(--color-danger-text) !important;
+  box-shadow: 0 0 0 2px var(--color-danger-border-soft) !important;
+}
+
+.card :global(.form-input--error:focus),
+.card :global(.form-select.form-input--error:focus) {
+  border-color: var(--color-danger-text) !important;
+  box-shadow: 0 0 0 2px var(--color-danger-border-soft) !important;
+}
+
+.card :global(.form-error) {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-danger-text);
+}
+
+/* Campos bloqueados / autocalculados: fondo gris (no blanco de la card) */
+.card :global(.form-input:disabled),
+.card :global(.form-select:disabled),
+.card :global(input:not([type="checkbox"]):not([type="radio"]):disabled),
+.card :global(textarea:disabled),
+.card :global(select:disabled),
+.card :global(.form-input.form-input-calc),
+.card :global(input.form-input-calc:disabled) {
+  background: var(--color-neutral-surface-muted) !important;
+  border-color: var(--color-panel-border);
+  color: var(--color-neutral-text-strong);
+  opacity: 1;
+  cursor: not-allowed;
+  font-weight: 600;
+}
+
+.card :global(.form-input.form-input-calc:not(:disabled)) {
+  cursor: default;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.formActions :global(.btn) {
+  min-height: 2.35rem;
+}
+
+@media (max-width: 920px) {
+  .gridTwo,
+  .rowLocalidadCp {
+    grid-template-columns: 1fr;
+  }
+
+  .formActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .formActions :global(.btn) {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .pageWrap.pageWrap--mobileEdge {
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
+  }
+
+  .pageWrap--mobileEdge .card.card--mobileEdge {
+    padding: 0.7rem 0.45rem;
+  }
+
+  .pageWrap--mobileEdge .card.card--mobileEdge .cardTitle {
+    margin: -0.7rem -0.45rem 0.12rem;
+    padding: 0.6rem 0.45rem;
+  }
+
+  .card {
+    padding: 1rem 0.85rem;
+  }
+
+  .cardTitle {
+    margin: -1rem -0.85rem 0.15rem;
+    padding: 0.75rem 0.85rem;
+  }
+
+  .cardTabbed .fichaTabShell {
+    margin: 0 -0.85rem 0;
+  }
+
+  .fichaTabbedFrame {
+    padding: 0.85rem 0.9rem 1rem;
+  }
+
+  .fichaTabbedFrame .cardTabbed .fichaTabShell {
+    margin: 0;
+  }
+
+  .fichaTabPanel {
+    padding: 1rem 0.75rem 1.15rem;
+  }
+
+  .formActions {
+    padding-top: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .fichaTabShell .fichaTab {
+    flex: 1;
+    min-width: 0;
+    margin-right: 0.12rem;
+    padding: 0.42rem 0.55rem 0.44rem;
+    font-size: 0.84rem;
+  }
+
+  .fichaTabShell .fichaTabActive {
+    padding-bottom: calc(0.44rem + 1px);
+  }
+}

@@ -1,0 +1,178 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — Mobile
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  .page-wrap { width: 100%; }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .page-header:not(:has(.toolbar))::after {
+    display: none;
+  }
+
+  .page-title {
+    font-size: 1.25rem;
+  }
+
+  .toolbar {
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  .toolbar:empty {
+    display: none;
+    min-width: 0;
+  }
+
+  /* Botones del header en fila con el mismo ancho (Columnas + Nueva, etc.) */
+  .toolbar .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    font-size: 0.78rem;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .filters-bar {
+    padding: 0.6rem 0.75rem;
+    gap: 0.65rem;
+  }
+
+  .filter-group { min-width: 0; flex: 1 1 100%; }
+  .search-input { min-width: unset; width: 100%; }
+
+  /* Filtros: apilar por defecto en mobile (sinergia con filters-bar--stack-mobile) */
+  .filters-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .filters-bar .filter-group {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .filters-bar .filter-group .form-select,
+  .filters-bar .filter-group .form-input,
+  .filters-bar .filter-group .search-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .filters-bar .btn-clear {
+    width: auto;
+    margin-left: auto;
+  }
+  /* Formularios ABM: una columna en móvil, campos al 100% del ancho disponible */
+  .form-row,
+  .form-row-2,
+  .form-row-3,
+  .form-row-4,
+  .form-row-5 { grid-template-columns: 1fr; gap: 1rem; }
+  .modal-form .form-field { max-width: 100%; }
+  .form-section { gap: 1.25rem; margin-bottom: 1.5rem; }
+  .form-section-title { font-size: 0.95rem; }
+  .modal-form { gap: 1.5rem; }
+  .plantilla-fields .form-input { min-width: 0; }
+
+  /* Tabla: scroll horizontal (tabla real, no tarjetas) + celdas compactas */
+  .data-table-wrap {
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table-scroll {
+    max-height: min(70vh, 560px);
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+  .data-table { min-width: 520px; font-size: 0.82rem; }
+  .data-table th { padding: 0.55rem 0.65rem; font-size: 0.68rem; }
+  .data-table td { padding: 0.45rem 0.65rem; }
+
+  .data-table .btn-icon-only {
+    width: var(--table-actions-btn-size-mobile);
+    height: var(--table-actions-btn-size-mobile);
+    min-width: var(--table-actions-btn-size-mobile);
+    min-height: var(--table-actions-btn-size-mobile);
+  }
+  .btn-sm { padding: 0.22rem 0.5rem; font-size: 0.72rem; }
+  .data-table tbody td.col-actions,
+  .data-table tbody td.col-actions-center {
+    padding-top: var(--table-actions-padding-y);
+    padding-bottom: var(--table-actions-padding-y);
+    padding-left: var(--table-actions-padding-x);
+    padding-right: var(--table-actions-padding-x);
+  }
+  .data-table .table-actions {
+    gap: var(--table-actions-gap);
+  }
+
+  /* Funciones inline table compacta */
+  .fn-table { min-width: 420px; }
+  .fn-table td, .fn-table thead th { padding: 0.3rem 0.5rem; }
+
+  .modal-form-actions { flex-direction: column; gap: 0.5rem; }
+  .modal-form-actions .btn { width: 100%; justify-content: center; }
+
+  .table-section { gap: var(--page-block-gap); }
+  .pagination-block { margin-bottom: 0; }
+  .movimientos-table-wrap .data-table-scroll {
+    overflow: auto;
+    max-height: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .movimientos-table-wrap .data-table {
+    min-width: 880px;
+    font-size: 0.82rem;
+  }
+  .movimientos-table-wrap .data-table thead { display: table-header-group; }
+  .movimientos-table-wrap .data-table tbody tr {
+    display: table-row;
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .movimientos-table-wrap .data-table tbody td {
+    display: table-cell;
+    padding: 0.45rem 0.65rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .movimientos-table-wrap .data-table tbody td::before { content: none; }
+
+  .fn-count-badge { min-width: 20px; height: 20px; font-size: 0.72rem; padding: 0 0.35rem; }
+}
+
+@media (max-width: 480px) {
+  .data-table { min-width: 440px; }
+
+  .toolbar .btn {
+    font-size: 0.72rem;
+    padding: 0.35rem 0.45rem;
+    gap: 0.2rem;
+  }
+
+  .form-section { gap: 1rem; margin-bottom: 1.25rem; }
+  .form-section-title { font-size: 0.9rem; }
+  .modal-form { gap: 1.25rem; }
+}
+
+/* Área táctil mínima en dispositivos táctiles (tablets y móviles) */
+/* UI Refactor §10: mobile — botones mínimo 44px, inputs 40px (toolbars/form; acciones de fila usan --table-actions-btn-size-mobile) */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .filters-bar .form-select,
+  .filters-bar .form-input,
+  .filters-bar .search-input,
+  .filters-bar .btn-clear { min-height: 40px; }
+}

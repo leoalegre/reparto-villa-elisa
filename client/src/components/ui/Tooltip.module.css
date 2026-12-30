@@ -1,0 +1,62 @@
+/* ============================================================
+   Tooltip — sistema global de tooltips
+   Renderizado via portal en document.body (position: fixed).
+   La posición top/left se calcula en JS (Tooltip.tsx).
+   El CSS solo maneja aspecto, opacidad y la flecha.
+   ============================================================ */
+
+/* El wrapper solo centra en línea; no necesita position:relative
+   porque el tip ya está en el portal (document.body). */
+.wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.tip {
+  position: fixed;
+  z-index: 9999;
+  white-space: nowrap;
+  pointer-events: none;
+
+  /* Aspecto */
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
+  font-family: var(--font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+  font-size: 0.715rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  padding: 5px 9px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-tooltip);
+
+  /* Invisible hasta que JS calcule la posición */
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+/* Visible: JS calculó posición, animar entrada */
+.tip.visible {
+  opacity: 1;
+}
+
+/* ── Flecha (span hijo con left dinámico vía style={}) ──── */
+.arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  /* left se inyecta vía style desde JS (arrowLeft px) */
+  transform: translateX(-50%);
+}
+
+/* Tooltip encima del trigger: flecha apunta hacia abajo */
+.tip.top .arrow {
+  top: 100%;
+  border-top-color: var(--color-tooltip-bg);
+}
+
+/* Tooltip debajo del trigger: flecha apunta hacia arriba */
+.tip.bottom .arrow {
+  bottom: 100%;
+  border-bottom-color: var(--color-tooltip-bg);
+}

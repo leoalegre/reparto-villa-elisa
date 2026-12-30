@@ -1,0 +1,573 @@
+ARCHIVO HISTÓRICO. Los nombres de archivos y módulos pertenecen al sistema anterior. Ver 00-INDICE.md para el contrato actual.
+
+# Reglas rigurosas para IA — WebBase
+
+Este documento es **obligatorio** para cualquier agente o asistente que modifique código. Reduce ambigüedad y evita que se inventen patrones. Si algo no está aquí pero está en [LINEA_UNICA_FULLSTACK.md](LINEA_UNICA_FULLSTACK.md), también aplica.
+
+---
+
+## 1. Prioridad de documentos
+
+Antes de implementar, leer en este orden:
+
+1. [LINEA_UNICA_FULLSTACK.md](LINEA_UNICA_FULLSTACK.md)
+2. **Este archivo** (IA-REGLAS-RIGUROSAS.md)
+3. Si tocas vistas de columnas: [VISTAS-COLUMNAS.md](VISTAS-COLUMNAS.md)
+4. Si tocas permisos/inventario: [PERMISOS-MOVIMIENTOS-INVENTARIO.md](PERMISOS-MOVIMIENTOS-INVENTARIO.md) y [MATRIZ_PERMISOS.md](MATRIZ_PERMISOS.md)
+
+En caso de conflicto: LINEA_UNICA_FULLSTACK.md > IA-REGLAS-RIGUROSAS.md > resto.
+
+## 1.1 Regla anti-alucinacion del repo
+
+- **Prohibido** citar como existente cualquier archivo, helper, script SQL, ruta o componente que no haya sido verificado en este repo.
+- Si un documento viejo menciona una ruta o util inexistente, **no propagar** ese nombre al código ni a nuevas reglas: corregir la documentación o dejar el desvío asentado en auditoría.
+- Para utilidades compartidas, la lista canónica es [UTILIDADES-SISTEMA.md](UTILIDADES-SISTEMA.md). Para deuda/estado real, la referencia canónica es `auditorias/matriz-auditoria-webbase.md`.
+- Si un agente duda entre dos nombres parecidos (`dateHelpers.ts` vs `dateTimeArgentina.ts`, `columnHelpers.ts` vs `vistaColumns.ts`, etc.), debe buscar primero y usar el archivo real del repo, no el nombre “que suena correcto”.
+
+---
+
+## 2. PROHIBIDO (frontend)
+
+- **Prohibido** que un archivo en `client/src/pages/` importe `api` desde `client/src/api/client.ts` ni desde `client/src/api/core.ts` ni desde ningún `client/src/api/**`. Las pages **nunca** llaman HTTP directo; solo usan hooks o services que a su vez usan la api.
+- **Prohibido** que un componente de feature o de dominio en `client/src/components/` haga llamadas HTTP directas importando `api`. Esos componentes deben consumir hooks o services del dominio. **Excepción acotada:** componentes genéricos de infraestructura o shared data-aware (por ejemplo shells/auth, `AbmGenerico`, `ConfigColumnasModal`) pueden encapsular su propio contrato de datos si además centralizan query keys, invalidación y comportamiento compartido.
+- **Prohibido** agregar nuevas librerías de estado global (Redux, Zustand, etc.), de fetch (axios, ky, etc.) o de validación (yup, etc.). Stack: React Query + Zod + `api` existente.
+- **Excepción documentada (HTML→PDF):** `html2canvas` + `jspdf` permitidos **solo** encapsulados en `client/src/utils/exportVentaReciboFromHtml.ts` (import dinámico). Motivo: unificar preview y PDF descargado/impreso desde Documents React (recibo, compra, presupuesto, informes, cuenta corriente landscape); no son estado/fetch/validación. Ver §9.8.
+- **Prohibido** poner lógica de negocio pesada (cálculos de totales, reglas de dominio) dentro de un componente en `pages/`. Debe ir en hook o en `client/src/services/`.
+- **Prohibido** formularios con validación propia (Zod) que no usen `noValidate` en el `<form>` (el navegador no debe validar por su cuenta).
+- **Prohibido** en modales/formularios: botón "Volver" o "Cancelar" a la derecha, o botón "Guardar"/"Registrar" a la izquierda. Siempre: acción secundaria de salida en el extremo izquierdo; acción principal de guardado/registro en el extremo derecho. No deben quedar juntas en el mismo sector del footer.
+- **Prohibido** dejar un modal o formulario abierto tras un guardar o eliminar exitoso; debe cerrarse automáticamente.
+- **Prohibido** crear un nuevo hook de fetch o listado sin revisar si ya existe uno en `client/src/hooks/` (p. ej. `useSharedQueries`, `useGastos`, `useProveedoresQuery`, `useTransferencias`, `useCajas`, `useListFilters`, etc.). Reutilizar primero; **no** asumir nombres de hooks de otros despliegues WebBase si no aparecen en el árbol.
+- **Prohibido** crear un nuevo util de formateo, fechas, moneda, mensajes o errores de formulario si ya existe en `client/src/utils/` (ver sección 10). Reutilizar constantes de `constantes.ts`, formateadores de `formatters.ts`/`formatMoneda.ts`, y `zodFieldErrors.ts` para errores Zod en forms.
+- **Prohibido** usar `useEffect` para cargar datos sin cancelación (cancelledRef o AbortController) o sin usar React Query. Preferir React Query.
+- **Prohibido** copiar datos de React Query a un `useState` local (ej. `useEffect(() => setState(query.data), [query.data])`). Esto desincroniza la caché: al navegar fuera y volver, el `useEffect` sobrescribe el estado con datos stale. Derivar siempre del query: `const datos = query.data ?? valorInicial`. Si un componente compartido hace una mutación que afecta una query, la invalidación debe estar en ese componente (no en cada página consumidora via `onSaved`/callbacks). **Excepción:** formularios de edición complejos con muchas líneas o campos mutables que necesitan estado local. En ese caso está permitido copiar los datos del query **una sola vez** al montar (cuando `editing && query.data` están disponibles) para poblar los `useState` del formulario. Lo que sigue prohibido es reaccionar continuamente a `query.data` como dependencia del `useEffect` en ese escenario.
+- **Prohibido** usar `any` en hooks, services o componentes. Usar tipos propios del proyecto (tipos de `@shared/types`, de `client/src/api/types.ts`, o tipos exportados por los hooks/api correspondientes). Si no existe un tipo adecuado, crearlo; no usar `any` como atajo.
+- **Prohibido** añadir rutas en `App.tsx` sin `lazy()`; todas las rutas deben ser `const X = lazy(() => import(...)).`
+- **Prohibido** usar strings literales inline como `queryKey` en `useQuery`, `invalidateQueries`, `setQueryData`, etc. (ej. `queryKey: ["gastos"]` suelto). Todas las queryKeys deben ser **constantes exportadas** desde el hook correspondiente (`useSharedQueries.ts`, `useGastos.ts`, `useTransferencias.ts`, etc.). Esto evita errores tipográficos silenciosos y centraliza el contrato de caché.
+- **Prohibido** usar mayúsculas sostenidas ("ALL CAPS") en etiquetas de formularios, cuadros de búsqueda, filtros o controles interactivos equivalentes (ni en texto directo ni mediante css `text-transform: uppercase`). Solo capitaliza la primera letra (ej. "Buscar por nombre...", "Registrar nuevo", no "BUSCAR"). **Excepción:** badges, chips o micro-encabezados puramente decorativos y no interactivos se revisan caso por caso.
+- **Cumplimiento §36 en estilos globales (revisión 2025-03):** En `client/src/index.css` se eliminó el uso de `text-transform: uppercase` en etiquetas de filtro (daterangepicker), encabezados de tabla (`.data-table th`, `.roles-table thead th`, `.fn-table thead th`), labels de formulario, barra de totales, buscador y cabeceras de grupo de funciones (roles/módulos). En `client/src/components/Layout.module.css` se alineó el título del panel de navegación global. Las tarjetas KPI del dashboard usan `.kpiLabel` en `Dashboard.module.css` sin forzar mayúsculas. **Excepción explícita en CSS:** la clase global `.tag` (chips de estado) mantiene `text-transform: uppercase`; no replicar ese patrón en labels de formulario o filtros nuevos.
+- **Prohibido** entregar una página de ABM con tabla sin ordenamiento por columnas. Toda tabla principal de ABM/listado debe exponer sort por header usando `DataTable` + `useSort` (o el patrón de tabla existente equivalente), salvo excepción funcional documentada en el mismo cambio.
+- **Prohibido** poner un botón "Volver" o "Cerrar" genérico en el pie (`modal-form-actions`) cuando se diseña un modal de ABM Genérico o modal de gestión interna (ej. el que despliega una tabla con botones de agregar/modificar como en `SelectWithManage`). Para salir del modal en esos casos, se debe usar **exclusivamente la cruz (X) nativa** que trae la cabecera superior del componente `<Modal>`. A su vez, el prop `onClose` de ese modal debe manejar correctamente el aviso de "Hay cambios sin guardar" si es que el usuario estaba editando un registro (usar `useConfirmCancel`).
+- **Prohibido** mantener compatibilidad legacy silenciosa (hooks viejos, redirects heredados, rutas duplicadas, themes ya no ofrecidos en UI, CSS para variantes retiradas) "por si acaso". Si algo deja de estar soportado, se elimina o se documenta explícitamente como excepción temporal con fecha y motivo.
+- **Prohibido** reducir un set soportado en TypeScript/UI sin podar en la misma iteración el CSS, constantes, mapeos y ramas legacy asociadas. No dejar selectores `data-*`, unions o configuraciones muertas.
+- **Prohibido** usar estilos inline en componentes compartidos para layout, espaciado, colores o tipografía, salvo geometría realmente dinámica (por ejemplo coordenadas de portal, ancho calculado, transform dependiente de runtime). Lo estático va a CSS modules o `index.css`.
+
+---
+
+## 3. OBLIGATORIO (frontend)
+
+- **Toda** llamada HTTP nueva debe definirse en `client/src/api/`: ya sea en `client.ts` (re-export) o en el módulo correspondiente en `client/src/api/sistema/*.ts` (auth en `auth.ts`, dashboard en `dashboard.ts`). Las pages solo consumen vía hooks/services.
+- **Todo** módulo nuevo o tocado bajo `client/src/api/` debe usar `request(...)` de `client/src/api/core.ts` como contrato por defecto (timeout, credenciales, `ApiError`, `401`, `no-store`). `fetch(...)` crudo solo se admite como excepción documentada y justificada en el mismo archivo.
+- **Caché operativa "siempre stale":** El sistema requiere datos en tiempo real. Todas las queries operativas (saldos, movimientos, listados de ABM) usan `staleTime: 0` para que React Query marque cada lectura como obsoleta y dispare refetch ante navegación, foco o invalidación. El **`gcTime`** se mantiene en 60.000 ms (1 minuto) — no en 0 — para evitar destruir caché que se está consumiendo: con `gcTime: 0`, hooks suscritos en distintos puntos del árbol no comparten datos y el refetch ocurre N veces por la misma key en el mismo render. La política completa vive en `client/src/lib/queryClient.ts` (`realtimeQueryOptions` y `catalogQueryOptions`); cualquier cambio debe pasar por ese módulo y por `queryClient.test.ts`. Catálogos casi-estáticos (monedas, sucursales, condiciones IVA) usan `catalogQueryOptions` (`staleTime: 5 min`, `gcTime: 30 min`, sin refetch en focus) para evitar latencia y carga inútil al backend.
+- Formularios no triviales: schema en `client/src/schemas/` (Zod) y uso en el form; errores mostrados en línea (no solo alert).
+- Formularios con Zod: uso **obligatorio** de `client/src/utils/zodFieldErrors.ts` (`getZodFieldErrors`, `getFieldErrorProps`, `clearFieldError`, `FieldErrors`). Todo campo validado debe marcarse visualmente en rojo cuando falla, mostrar su mensaje inline y limpiar ese estado al corregirse el valor. No inventar otro sistema paralelo de errores de formulario.
+- En los footers de modales/formularios usar la clase CSS: `modal-form-actions modal-form-actions--cancel-left` (ver fichas/páginas actuales, ej. `GastoFormModal`, `ProveedorPagoModal`, `AbmGenericoModal`, `UsuarioFormPage`). Esa clase existe para garantizar la regla visual: "Volver"/"Cancelar" en el extremo izquierdo y "Guardar"/"Registrar" en el extremo derecho.
+- **Fichas ABM en ruta propia:** solo `h1` (ej. "Nuevo cliente" / "Modificar cliente") y `label` de campos; sin kickers "Ficha …", subtítulos guía ni párrafos introductorios. Shell: `FichaFormPage.module.css`; subsecciones: `formSectionCard` + `formSectionTitle` (`forms.css`). Navegación: `returnToPath`, `useConfirmCancel`, `appendBreadcrumb` (detalle en LINEA_UNICA §4.1; UI en `.cursor/rules/frontend-standards.mdc`).
+- Acciones destructivas (eliminar, cancelar con cambios): usar `useConfirm` o `useConfirmCancel` del componente `ConfirmDialog`; no `window.confirm`.
+- Nuevas pantallas o flujos: buscar una pantalla similar existente y copiar su estructura (page → hook → api), no inventar otra.
+- **Orden de declaraciones en componentes:** Las variables derivadas (ej. `visibleColumns`, listas filtradas) deben declararse **después** de las variables de las que dependen (ej. `columnasConfig`, el resultado del query). TypeScript con `const` no siempre detecta uso antes de declaración, y produce errores de runtime silenciosos. Al agregar o mover líneas, verificar que el flujo de datos va de arriba a abajo.
+- **Invalidación en componentes compartidos:** Cuando un modal o componente reutilizable hace una mutación (guardar, eliminar) que afecta una query consumida por múltiples páginas, la invalidación de caché debe estar **dentro del componente compartido**, no en cada página consumidora via callbacks (`onSaved`, `onDeleted`). Esto evita que una página nueva olvide invalidar y quede con datos stale. Ejemplo: `ConfigColumnasModal` invalida `COLUMNAS_VISTA_KEY(idVista)` internamente tras guardar; las páginas no necesitan `onSaved`.
+- **Poda en la misma iteración:** Si un cambio elimina una feature, tema, ruta, hook o compatibilidad heredada, la misma iteración debe actualizar constantes, CSS, documentación de auditoría y reglas relacionadas. No dejar la poda "para después".
+- **Tokens globales en shared UI:** Todo componente compartido o shell visual (`Layout`, `Login`, `Modal`, `Toast`, `WaitOverlay`, `ConfirmDialog`, etc.) debe consumir tipografía, colores, radios y sombras desde `client/src/index.css`. Los tokens locales solo se aceptan si primero se agregan al sistema global.
+- **Tablas de ABM ordenables:** Toda página de ABM/listado con tabla (`DataTable` o tabla manual equivalente) debe permitir ordenar por columnas visibles. Si una columna no admite orden, la excepción debe ser deliberada y justificada; el default es que todas las columnas de datos del listado tengan `sortKey` y `useSort`.
+- **Sumatorias en historiales:** Totales del filtro completo (no de la página) vía `HistorialSummariesBar` + `useHistorialResumen` + endpoint `/resumen` por módulo; ver `manuales/HISTORIAL-SUMATORIAS.md`.
+- **Modal — cabecera por defecto (formularios):** `Modal` usa por defecto `headerVariant="tableHeader"` (mismos tokens que `.data-table thead`: fondo oscuro, título blanco). No pasar `headerVariant` en modales de formulario salvo excepción. **Excepción:** `headerVariant="sidebarDark"` para buscadores, cobros/pagos y flujos que deben alinearse al panel lateral (`--layout-theme-dark-*` en `tokens.css`). **Legacy:** `headerVariant="default"` solo si se requiere cabecera clara explícita. Para modales compactos, `denseFrame` reduce padding del overlay.
+- **Nota sobre mayúsculas en el buscador de productos:** El listado lateral de categorías usa la etiqueta **Rubro** en capitalización normal (§2 prohíbe ALL CAPS en etiquetas de filtros). Si negocio exige "RUBRO" u otro texto todo en mayúsculas en un control equivalente a un label, debe acordarse **excepción explícita** en este documento (análoga a la excepción de `.tag` en §2), no aplicarlo silenciosamente.
+
+---
+
+## 4. Rutas de archivos (frontend) — dónde va cada cosa
+
+| Qué | Dónde |
+|-----|--------|
+| Nueva función HTTP (GET/POST/PUT/DELETE) | `client/src/api/client.ts` o `client/src/api/sistema/<dominio>.ts` (y export en client.ts si aplica) |
+| Nueva pantalla / ruta | `client/src/pages/<Nombre>.tsx` y registro en `App.tsx` con `lazy()` |
+| Lógica de datos/estado reutilizable para una feature | `client/src/hooks/use<Feature>Query.ts` o `use<Feature>Abm.ts` |
+| Lógica de dominio pesada compartida | `client/src/services/<feature>Service.ts` |
+| Schema Zod (formulario) | `client/src/schemas/*.ts` (en este repo: principalmente `sistema.ts` y `auth.ts`; nuevos schemas del dominio se agregan aquí con nombre claro) |
+| Componente UI reutilizable | `client/src/components/` |
+| Utilidad pura (formateo, constantes) | `client/src/utils/` |
+
+---
+
+## 5. PROHIBIDO (backend)
+
+- **Prohibido** poner lógica de negocio (cálculos, reglas, transacciones multi-tabla) dentro de un archivo en `server/src/routes/`. Las routes solo: validan entrada, llaman a un service, devuelven respuesta.
+- **Prohibido** exponer un endpoint que modifique datos (POST, PUT, PATCH, DELETE) sin `requireAuth` o `requirePermiso`/`requirePermisoAny` según corresponda. No hay "temporalmente sin permiso".
+- **Prohibido** leer `req.body` o `req.query` sin validar con Zod (`validateBody(schema)` o `validateQuery(schema)`). No confiar en el body sin validación.
+- **Prohibido** usar `parseLimitOffset`; no existe. Paginación/orden con `parsePaginationSort` de `server/src/utils/validacion.ts`.
+- **Prohibido** raw SQL en archivos de `routes/`; si hace falta, solo en `services/`, encapsulado y justificado.
+- **Prohibido** devolver al cliente mensajes de error internos o stack traces; usar `AppError` y `errorHandler`.
+- **Prohibido** hardcodear mensajes de error o strings de validación en **routes ni en services**. Todo mensaje de error al usuario debe usar constantes `ERR_*` de `server/src/utils/errores.ts`. Si no existe la constante, crearla en `errores.ts` y luego importarla. No crear un nuevo util de validación/paginación si ya existe en `server/src/utils/validacion.ts` o `constants.ts`.
+- **Prohibido** verificar la sesión manualmente con `if (!req.session?.user)` en rutas protegidas. Usar siempre el middleware `requireAuth` (de `server/src/middleware/session.ts`); el chequeo manual es redundante y propenso a inconsistencias.
+
+---
+
+## 6. OBLIGATORIO (backend)
+
+- Toda ruta que reciba body: middleware `validateBody(schema)` con schema de `server/src/schemas/`.
+- Toda ruta que reciba query (listados, filtros): `validateQuery(schema)` o al menos `parsePaginationSort`/`parseIdParam` desde `server/src/utils/validacion.ts`.
+- Rutas protegidas: `requirePermiso(PERM.xxx)` o `requirePermisoAny([...])` (permisos definidos en `server/src/routes/sistema/_shared.ts`).
+- Lógica de negocio: en `server/src/services/`. La route solo llama al service y envía `res.json(...)` o `res.status(204).send()`.
+- Operaciones sensibles (auth, ABM críticos, movimientos, cobros, pedidos, exports): llamar a `logAudit(...)` desde `server/src/lib/auditLog.ts`. Esto incluye **toda ruta mutante** (POST, PUT, DELETE) de configuración del sistema (almacenes, monedas, personal, provincias, condiciones IVA, etc.), no solo las entidades principales. Si una ruta crea, modifica o elimina un registro, debe tener `logAudit`.
+- Errores: lanzar `AppError`, `ValidationError`, `NotFoundError`; no enviar `res.status()` manualmente salvo en casos muy puntuales (ej. auth).
+- **Transacciones:** Cuando una operación de creación, modificación o eliminación genera datos dependientes (registros secundarios que derivan de la operación primaria — ej. crear registros hijos, inicializar tablas relacionadas, actualizar contadores), **todo debe ejecutarse dentro de una misma transacción** (`prisma.$transaction(async (tx) => { ... })`). El servicio que orquesta la operación recibe o crea la transacción; los servicios auxiliares que participan reciben `tx: Prisma.TransactionClient` como parámetro en lugar de usar `prisma` directamente. Esto garantiza atomicidad: si falla cualquier paso, no quedan datos parciales inconsistentes.
+- **Campos de auditoría (quién registró/modificó y cuándo):** Si una entidad tiene columnas `idUsuarioRegistra`, `fechaRegistra`, `idUsuarioModifica`, `fechaModifica` (o equivalentes), **usar siempre** la utilidad `server/src/utils/auditFields.ts`: `auditFieldsForCreate(userId)` en create y `auditFieldsForUpdate(userId)` en update. La ruta obtiene `req.session?.user?.id` y lo pasa al service; el service mezcla el resultado en el `data` de Prisma. No rellenar estos campos a mano ni recibirlos desde el cliente. Ver § 9.9.
+- **Fechas con hora de negocio:** Cuando una entidad de negocio guarda una `fecha` editable por el usuario y además tiene `fechaRegistra`/`fechaModifica`, son conceptos distintos. `fecha` representa el momento del hecho de negocio (y puede ser pasada o futura); `fechaRegistra`/`fechaModifica` representan cuándo se cargó o editó realmente. No mezclar ambas ni usar `fechaRegistra` para persistir la fecha del negocio.
+- **Zona horaria Argentina:** Los campos `datetime` enviados desde formularios (`datetime-local`, fecha + hora separadas, strings naive `YYYY-MM-DD HH:mm:ss`) deben interpretarse como hora local de Argentina. No parsearlos con UTC implícito ni con `new Date(value)` sin normalización si eso puede correr la hora. Si un módulo trabaja con fecha/hora de negocio, estandarizar el parseo/format en utilidades timezone-aware.
+
+---
+
+## 7. Rutas de archivos (backend) — dónde va cada cosa
+
+| Qué | Dónde |
+|-----|--------|
+| Nueva ruta HTTP | `server/src/routes/sistema/<dominio>.ts` (o auth.ts), montada en `server/src/routes/index.ts` |
+| Schema Zod (body/query) | `server/src/schemas/` |
+| Lógica de negocio | `server/src/services/<dominio>Service.ts` |
+| Validación de params/paginación | `server/src/utils/validacion.ts` (parseIdParam, parsePaginationSort) |
+| Permisos (códigos) | `server/src/routes/sistema/_shared.ts` (PERM) |
+| Middleware (auth, validate) | `server/src/middleware/` |
+
+---
+
+## 8. Antes de implementar (checklist para la IA)
+
+- [ ] ¿Leí LINEA_UNICA_FULLSTACK.md y este archivo?
+- [ ] ¿Hay ya un patrón igual en el proyecto? (ej. otro ABM, otro listado) → replicar ese patrón.
+- [ ] Front: ¿la change toca datos? → ¿va en hook o service, no en la page?
+- [ ] Front: ¿formulario o modal? → ¿noValidate, botones con `modal-form-actions--cancel-left`, cierre al guardar?
+- [ ] Back: ¿nueva ruta con body/query? → ¿validateBody/validateQuery y requirePermiso?
+- [ ] Back: ¿lógica de negocio? → ¿en service, no en route?
+- [ ] Back: ¿la entidad tiene idUsuarioRegistra/fechaRegistra/idUsuarioModifica/fechaModifica? → usar `auditFields.ts` y pasar userId desde la ruta al service (ver § 9.9).
+- [ ] ¿Introduzco alguna librería nueva? → si es de estado/fetch/validación, **no**.
+- [ ] ¿Necesito formatear fecha, moneda, o mostrar mensaje de confirmación/error? → usar utils y constantes existentes (sección 10); no inventar.
+- [ ] ¿Este cambio puede reutilizarse en otros sitios? → estandarizar en util/hook/service; no dejar lógica duplicada.
+- [ ] ¿Hay duda o riesgo? → preguntar antes de implementar.
+- [ ] ¿Rendimiento o fugas? → cancelación/cleanup en front; sin acumular en memoria sin límite en back.
+- [ ] ¿Mutación que afecta datos usados en otra pantalla o query compartida? → invalidar esas query keys tras el éxito (ver § 9.4).
+- [ ] ¿Toco UI/estilos? → tipografía y colores solo con variables de `client/src/index.css`; responsive (móvil/tablet/escritorio) coherente; ver sección 12.
+- [ ] ¿Retiré algo legacy o reduje variantes soportadas? → eliminar también CSS/selectores/configuración muerta y actualizar auditorías/reglas en la misma change.
+- [ ] Al terminar: `npm run build` en client y/o server según lo tocado.
+
+---
+
+## 9. Referencias de código (copiar estructura, no inventar)
+
+Referencias **válidas en este repo (WebTekoMates)**; si un manual antiguo cita otra página, ver §0.1 de `LINEA_UNICA_FULLSTACK.md`.
+
+- **ABM genérico id+nombre:** `client/src/pages/SistemaMonedas.tsx` + `client/src/components/AbmGenerico.tsx` (`table="monedas"`)
+- **Historial canónico (listado + filtros + toolbar + export):** `client/src/pages/GastosHistorial.tsx` + export vía `client/src/services/historialExportService.ts`
+- **Ficha ABM canónica (alta/edición en ruta propia):** `client/src/pages/UsuarioFormPage.tsx` + shell `client/src/components/FichaFormPage.module.css` (otros ABM compactos como gasto/cliente/proveedor usan modal: `GastoFormModal`, `ClienteAltaModal`, `ProveedorAltaModal`)
+- **Modal ABM id+nombre:** `client/src/components/AbmGenerico.tsx` + `client/src/components/AbmSimpleFormModal.module.css`
+- **Modal ABM de dominio (create/edit sobre listado):** `client/src/components/gasto/GastoFormModal.tsx` + `client/src/components/GastoForm.module.css`; listado `GastosHistorial.tsx`
+- **Listado con filtro / columnas / negocio:** `client/src/pages/GastosHistorial.tsx`, `client/src/pages/SistemaProveedores.tsx`, `client/src/pages/ProveedoresPagosHistorial.tsx` (cada uno con su hook en `client/src/hooks/`)
+- **Modal con botones correctos:** cualquier archivo que contenga `modal-form-actions--cancel-left` (p. ej. modales de gastos, proveedores, transferencias)
+- **Route delgada + service:** `server/src/routes/sistema/gastos.ts` + `server/src/services/gastoService.ts`, o `server/src/routes/sistema/proveedores.ts` + `proveedorService.ts` (patrón: route solo valida y delega)
+
+### 9.1 Formulario de edición con detalle y combo/selector de ítems (lista maestra)
+
+Cuando un formulario de edición carga un detalle (líneas) donde cada línea tiene un **selector/combo** que depende de una lista maestra (ej. productos yeso), puede ocurrir que:
+
+- La lista maestra cargue después del detalle, o
+- El ítem no esté en la lista (paginación, ítem dado de baja, etc.)
+
+y el combo quede en blanco (placeholder) aunque la línea tenga el id correcto.
+
+**Patrón obligatorio:**
+
+1. **Backend:** El endpoint que devuelve el detalle (ej. GET producción por id) debe incluir, por cada línea, los campos de **descripción/etiqueta** del ítem (ej. `productoYesoCodigo`, `productoYesoDescripcion`) además del id (ej. `idProductoYeso`).
+2. **Front — estado del formulario:** Al mapear el detalle que viene del backend al estado del form (ej. `formDetalle`), **guardar también** esos campos de descripción en cada línea (en el tipo de la línea pueden ser opcionales: `productoYesoCodigo?: string | null`, `productoYesoDescripcion?: string | null`).
+3. **Front — componente selector:** El combo debe aceptar una prop opcional **`fallbackDisplayText`**. Cuando hay `value` (id) pero el ítem no está en la lista (o la lista aún no cargó), mostrar `fallbackDisplayText` en el input en lugar del placeholder. Así el usuario siempre ve el nombre/código del ítem al abrir el formulario de edición.
+4. **Front — sección de detalle:** Al renderizar cada línea, construir el texto de fallback a partir de los campos guardados (ej. `"${codigo} — ${descripcion}"`) y pasarlo al selector como `fallbackDisplayText`.
+
+**Referencia de código (template WebBase):** en despliegues completos suele documentarse con `ProduccionForm` / selectores con `fallbackDisplayText`. **En WebTekoMates no hay esas rutas**; el patrón (detalle con etiquetas + combo con fallback) aplica igual si en el futuro se agrega un formulario de líneas. Hasta entonces, usar la regla anterior y verificar archivos reales antes de copiar nombres.
+
+### 9.2 Limpiar filtros (fecha desde/hasta u otros): invalidar la query del listado
+
+En pantallas con **filtros de fecha** (desde/hasta) o otros filtros que afectan al listado (React Query), al hacer **"Limpiar filtros"** (o restaurar) hay que **invalidar la query** del listado además de resetear el estado de los filtros y la página. Si no se invalida, al quitar el filtro puede seguir mostrando el resultado anterior (por ejemplo "no hay registros") y no se vuelve a pedir la lista con los nuevos parámetros.
+
+**Patrón obligatorio:** En el `onClear` del filtro (ej. `FiltroFechasRango`):
+
+1. Resetear estado de filtros (ej. `setFilterFechaDesde("")`, `setFilterFechaHasta("")`, `setPage(1)`).
+2. Llamar `queryClient.invalidateQueries({ queryKey: ... })` con la query key del listado que depende de esos filtros (la key base del listado, para invalidar todas las variantes con distintos filtros).
+
+**Referencias de código en este repo:** `client/src/pages/GastosHistorial.tsx` (listado de gastos e invalidación al limpiar filtros), `client/src/pages/CajaSaldoDetalle.tsx` / `client/src/pages/ProveedorCuentaCorrienteDetalle.tsx` (movimientos con queries dependientes de filtros). Ajustar la `queryKey` al hook que defina el listado (ver exports en `client/src/hooks/*`).
+
+### 9.3 Exportaciones (Excel, catálogo PDF): mismo formato de espera (overlay)
+
+Toda exportación que pueda tardar (Excel con datos paginados, catálogo PDF, remito, etc.) debe usar el **mismo formato de espera** que la exportación a Excel: overlay de pantalla con mensaje, no solo cambiar el texto del botón.
+
+**Patrón obligatorio:**
+
+1. Usar `useWait()` desde `client/src/components/WaitOverlay.tsx` (`showWait`, `hideWait`).
+2. Antes del trabajo pesado (fetch de datos + generación del archivo), llamar `showWait("Mensaje...")` (ej. `"Exportando..."`, `"Generando catálogo PDF..."`).
+3. En el `finally` del try/catch, llamar `hideWait()` para cerrar el overlay.
+4. Opcional: mantener un estado local (ej. `exportLoading`) para deshabilitar el botón y mostrar texto "Generando…" en el botón; el overlay es lo que da la experiencia unificada con Excel.
+
+**Referencias de código:** `client/src/hooks/useExportXlsx.ts` y `client/src/hooks/useExportPdf.ts` (ambos: `showWait(...)` + `hideWait()` en `finally` vía `useWait()`). Las páginas que disparan export pesada deben seguir el mismo contrato de overlay.
+
+### 9.4 Invalidar caché (React Query) cuando una mutación afecta datos compartidos
+
+Cuando una mutación (create/update/delete) modifica datos que son consumidos por **otra pantalla** o por una **query compartida** (listas maestras: funciones, monedas, categorías, etc.), hay que **invalidar** todas las query keys que exponen ese dato después de la mutación. Si no se invalida, la otra pantalla seguirá mostrando datos en caché (por ejemplo, funciones nuevas creadas en Módulos no aparecen al editar un Rol).
+
+**Patrón obligatorio:**
+
+1. Si la mutación se hace desde un hook con `useMutation`, usar `onSuccess` para llamar `queryClient.invalidateQueries({ queryKey: ... })` con todas las keys afectadas (incluida la de la lista que consume otra pantalla).
+2. Si la mutación se hace con llamadas directas a la API desde la página (por ejemplo mediante un ABM que no usa `useMutation`), la página debe invalidar las keys afectadas tras el éxito, además de cualquier `refreshList()` que ya haga.
+
+**Referencias de código:** `client/src/pages/SistemaModulos.tsx` (invalidación cruzada con funciones/roles); `client/src/hooks/useFuncionesQuery.ts` (mutaciones de función invalidan keys compartidas). No citar componentes de otros módulos si no existen en `client/src/components/` de este repo.
+
+### 9.5 Importación Excel y reemplazo de dependencias vulnerables
+
+**Estado real del repo:** el manejo actual de archivos `.xlsx` vive en el frontend; no existe hoy un pipeline backend con `xlsxReader.ts` ni utilidades equivalentes en `server/src/utils/`.
+
+- **Exportaciones y plantillas frontend:** `client/src/utils/exportXlsx.ts` concentra `exportarXlsx`, `PLANTILLA_IMPORT_CLAVE` y utilidades de plantilla; pueden existir helpers para dominios no expuestos en todas las variantes del producto.
+- **Importación de gastos (flujo activo en WebTekoMates):** `client/src/utils/gastoImportXlsx.ts` genera la plantilla (`descargarPlantillaImportacionGastos`) y parsea el archivo (`parseImportacionGastos`) antes de enviar filas al backend.
+- **Persistencia backend de gastos importados:** la ruta `POST /gastos/importar` valida con `importGastosBodySchema` en `server/src/schemas/gasto.ts`, delega en `importGastos(...)` de `server/src/services/gastoService.ts` y registra auditoría en `server/src/routes/sistema/gastos.ts`.
+- **Regla anti-alucinación:** hoy no existen `server/src/utils/xlsxReader.ts`, `xlsxHelpers.ts` ni `uploadValidation.ts` en este repo. No citarlos ni diseñar cambios como si ya fueran parte de la base actual.
+
+**Reemplazar una dependencia cuestionada o vulnerable:** (1) Identificar qué archivos reales del repo la usan y en qué capa vive. (2) Buscar alternativa mantenida. (3) Encapsularla en la capa correcta: `client/src/utils/` si el uso es de UI/archivo local, o `server/src/utils/` si el uso es de backend. (4) Añadir constantes en `errores.ts` si el cambio impacta mensajes del backend; no hardcodear strings. (5) Documentar el util nuevo en esta sección y en §10 solo después de que exista en el árbol. (6) Quitar la dependencia anterior y verificar build del área tocada.
+
+### 9.7 Shell UI historial y ficha (patrón Gastos)
+
+Al agregar un **módulo de negocio nuevo** (historial + ficha + menú), copiar la estructura de Gastos. **Prohibido** inventar clases CSS que no existan en el module/global correspondiente (ej. `formShell`, `formCard`, `formActionsBar`, `filter-group--actions`).
+
+**Historial (listado):**
+
+1. Contenedor: `page-wrap` → `page-sticky` → `page-header` (`page-title` + `toolbar`) + `filters-bar`.
+2. Toolbar: `Button variant="columns|export|new"` con labels coherentes (`Excel`, `Nuevo gasto`, `Columnas`); permisos por botón.
+3. Filtros: `filter-group` + `filter-label` con `htmlFor`/`id`; desplegables con `SearchableOptionSelect`.
+4. Limpiar filtros: `Tooltip` + `button.btn.btn-clear.btn-sm` inline en `filters-bar` (como `GastosHistorial.tsx`); no usar clases inventadas ni `Button variant="ghost"` para este caso.
+5. Export Excel: función en `client/src/services/historialExportService.ts`; la **page no importa `api`**.
+6. Tabla: `DataTable` + `useSort` con accessor por **cada** columna ordenable.
+
+**Ficha ABM (alta/edición en ruta):**
+
+1. Shell: `page-wrap` + `FichaFormPage.pageWrap` → `form.pageBody.financial-form-compact` → `section.card`.
+2. Título: `header.cardTitle` + `h1.fichaTitle` (no `page-title` suelto fuera de la card).
+3. Campos: grids en CSS module **del dominio** (ej. `GastoForm.module.css`, `MovimientoExternoForm.module.css`): `formGrid`, `rowHeadFour`, `fieldWide`, `moneyInput`, `actionsEnd`.
+4. Pie: `FichaFormPage.formActions` — Volver izquierda (`Button ghost`), Eliminar + Guardar derecha (`actionsEnd` del module del dominio).
+
+**Menú lateral (grupo nuevo):**
+
+1. Ícono **único** en `client/src/components/LayoutIcons.tsx` (no reutilizar el de otro módulo).
+2. Entrada en `LayoutMenu.tsx` con `groupId` coherente.
+3. Bloque de color en `Layout.module.css`: `[data-group="…"]` con `--chart-series-*` (trial-nav y softGlass si aplica).
+
+**Referencias:** `GastosHistorial.tsx`, `GastoFormModal.tsx`, `GastoForm.module.css`, `FichaFormPage.module.css`, `LayoutMenu.tsx`, `Layout.module.css`.
+
+### 9.8 Recibo / cuenta corriente — HTML → PDF (única fuente visual)
+
+**Estado real del repo:** la vista previa del recibo es `client/src/components/ventaRecibo/VentaReciboDocument.tsx` + su CSS module. Descargar e Imprimir desde `VentaReciboPreviewModal` capturan el DOM (`#venta-recibo-print-root`) vía `client/src/utils/exportVentaReciboFromHtml.ts` (`html2canvas` + `jspdf`, import dinámico) y reutilizan `downloadPdfDocument` / `printPdfDocument` de `exportPdfCore.ts`.
+
+La cuenta corriente / consignación / caja usa el mismo util con `orientation: "landscape"`: documento `CuentaCorrienteDocument` (`#cuenta-corriente-pdf-print-root`), preview `CuentaCorrientePreviewModal`, modelo `cuentaCorrientePdfModel.ts`. El botón PDF abre la preview (sin confirm previo); Descargar/Imprimir capturan ese DOM.
+
+- **Fuente de verdad visual:** solo el Document React + CSS module; no mantener un segundo layout PDF programático para el mismo comprobante.
+- **Datos:** mappers/servicios o el modelo armado en la página; el PDF no redibuja campos a mano.
+- **Alternativa descartada:** generador vectorial manual en `exportPdfCore` (duplicaba diseño, perdía colores/franjas). Puppeteer/headless fuera de alcance frontend.
+- **Paginación:** offsets de corte en el util (`computePdfSliceOffsets`) respetan bloques `data-pdf-block` (filas splittable; cards/header/totals no). Portrait (recibo) y landscape (CC) ajustan el alto de página A4.
+
+**Referencias de código:** `VentaReciboPreviewModal.tsx`, `CuentaCorrientePreviewModal.tsx`, `exportVentaReciboFromHtml.ts`, `useExportPdf.ts` / `useVentaReciboPreview.tsx` / `useCuentaCorrientePdfPreview.tsx`.
+
+### 9.6 Invalidación centralizada en componentes compartidos
+
+Cuando un modal/componente reutilizable realiza una mutación y múltiples páginas lo consumen, la invalidación de caché debe vivir **dentro** del componente, no dispersa en cada consumidor.
+
+**Patrón obligatorio:**
+
+1. **Dentro del componente compartido** (ej. un modal que guarda): tras el éxito de la mutación, llamar `queryClient.invalidateQueries({ queryKey: ... })` con las keys afectadas.
+2. **En las páginas consumidoras**: no pasar callbacks de invalidación (`onSaved`, `onUpdated`). Solo derivar los datos del query que ya se invalida automáticamente.
+3. **Excepciones**: Si una página necesita ejecutar lógica adicional propia tras la mutación (cerrar otro panel, navegar, etc.), usar `onSuccess` para esa lógica específica, pero la invalidación de caché sigue siendo responsabilidad del componente compartido.
+
+**Referencia de código:** `client/src/components/ConfigColumnasModal.tsx` (invalida `COLUMNAS_VISTA_KEY(idVista)` internamente).
+
+### 9.7 Columnas configurables por usuario (vistas columnas)
+
+Cuando una página usa `ConfigColumnasModal` para permitir al usuario mostrar/ocultar columnas, seguir **exactamente** este patrón:
+
+1. **Derivar del query, no de estado local:** `const columnasConfig = columnasVistaQuery.data ?? null`. No usar `useState` + `useEffect` para copiar el query.
+2. **No pasar `onSaved`:** `ConfigColumnasModal` invalida internamente la caché (`COLUMNAS_VISTA_KEY(idVista)`) tras guardar. Las páginas no necesitan manejar la invalidación.
+3. **Derivar columnas visibles:** `const visibleColumns = resolveVisibleColumns(COLUMNAS_DEF, columnasConfig)` — se recalcula automáticamente cuando React Query refresca.
+
+**Referencia de código:** Cualquier página de la tabla en [VISTAS-COLUMNAS.md](VISTAS-COLUMNAS.md#referencia-páginas-que-usan-este-sistema), `client/src/components/ConfigColumnasModal.tsx`, `client/src/utils/vistaColumns.ts`.
+
+Si el cambio no encaja en estos patrones, **detenerse** y preguntar o revisar la guía antes de escribir código.
+
+### 9.8 ABM genérico para tablas simples (id + nombre)
+
+Para tablas que solo tienen `id` y `nombre` (almacenes, monedas, personal, provincias, condiciones IVA, módulos, roles, estados de usuario), usar el componente `AbmGenerico`:
+
+```tsx
+// Ejemplo: la página entera es esto
+import { AbmGenerico } from "../components/AbmGenerico";
+export function SistemaMonedas() {
+  return <AbmGenerico table="monedas" title="Monedas" />;
+}
+```
+
+- **No crear páginas standalone** con lógica CRUD duplicada para tablas id+nombre cubiertas por `AbmGenerico`.
+- **Agregar una tabla nueva:** Añadir la entrada en el objeto `TABLES` dentro de `client/src/components/AbmGenerico.tsx` con API, queryKey, vistaId y `extraInvalidate` si aplica.
+- **Tablas soportadas en este repo (ver `TABLES` en el archivo):** entre otras, `modulos`, `roles`, `usuarios-estados`, `monedas`, `sucursales`, `proveedores_rubros`, `asignacion_costo`, `tipos_costo` — la lista exacta está en código; no asumir tablas de template WebBase que ya no estén registradas.
+
+**Referencia de código:** `client/src/components/AbmGenerico.tsx`, `client/src/pages/SistemaMonedas.tsx`, `client/src/pages/SistemaUsuariosEstados.tsx`.
+
+### 9.9 Campos de auditoría en entidades (idUsuarioRegistra, fechaRegistra, idUsuarioModifica, fechaModifica)
+
+Cuando una tabla tiene columnas de “quién registró / quién modificó” y sus fechas, **estandarizar** usando la utilidad `server/src/utils/auditFields.ts`. Así cualquier módulo (cuentas, u otro ABM que agregue estos campos) sigue el mismo patrón.
+
+**Patrón obligatorio:**
+
+1. **Modelo Prisma:** Incluir en el modelo los campos (por ejemplo `idUsuarioRegistra`, `fechaRegistra`, `idUsuarioModifica`, `fechaModifica`) con `@map` al nombre real de la columna en la base.
+2. **Service:** En create: `data: { ...payload, ...auditFieldsForCreate(userId) }`. En update: `data: { ...payload, ...auditFieldsForUpdate(userId) }`. El service recibe `userId` como parámetro opcional (número o `undefined`).
+3. **Route:** Obtener `userId = req.session?.user?.id` y pasarlo al service en create/update (ej. `svc.createCuenta(body, userId)`). No enviar ni validar estos campos en el body; el cliente no los conoce.
+4. **No** rellenar estos campos a mano en cada service ni duplicar la lógica; usar siempre `auditFieldsForCreate` / `auditFieldsForUpdate`.
+
+**Referencia de código:** `server/src/utils/auditFields.ts`, `server/src/services/cuentaService.ts` (createCuenta/updateCuenta con `userId`), `server/src/routes/sistema/cuentas.ts` (paso de `userId` al service).
+
+### 9.10 Tipos de movimiento polimórficos (`nombresmovimientos` / `NombreMovimiento`)
+
+Varias tablas de movimientos (caja, inventario, cuenta corriente) ya no guardan `TipoMov` como string. Usan **`IdNombreMov`** FK a `nombresmovimientos`.
+
+**Patrón obligatorio en backend:**
+
+1. **IDs fijos:** usar la const `NombreMovimiento` de `server/src/utils/nombreMovimiento.ts` (estilo enum VB.NET). Ejemplo: `idNombreMov: NombreMovimiento.VENTA` (valor `1`).
+2. **Prohibido** escribir strings sueltos en Prisma (`tipoMov: "VENTA"`). Para entradas legacy del API que aún envían `tipoMov` string, resolver con `resolveNombreMovimientoId(tipoMov)` solo en el borde (create/update manual).
+3. **Respuestas API:** el campo visible `tipoMov` para el cliente se deriva con `labelNombreMovimiento(idNombreMov)`; no leer una columna string inexistente.
+4. **Filas sintéticas de UI** (ej. “Saldo anterior” en DataTable): no se persisten; pueden seguir exponiendo `tipoMov: "SALDO ANTERIOR"` solo en el DTO de listado, sin INSERT en BD.
+5. **Agregar un movimiento nuevo:** en el mismo cambio, INSERT en `nombresmovimientos` con el `Id` acordado + nueva entrada en `NombreMovimiento` + documentar aquí.
+
+Catálogo inicial TekoMates (orden e Id):
+
+| Constante | Id |
+|-----------|-----|
+| `VENTA` | 1 |
+| `COMPRA` | 2 |
+| `COBRO` | 3 |
+| `PAGO` | 4 |
+| `TRANSF_INTERNA` | 5 |
+| `AJUSTE_MANUAL` | 6 |
+| `GASTO` | 7 |
+
+**Referencia de código:** `server/src/utils/nombreMovimiento.ts`, `server/src/services/productoInventarioMovimientoService.ts`, `server/src/services/cajaMovimientoService.ts`.
+
+---
+
+## 10. Utilidades, constantes y tipos — reutilizar obligatorio
+
+**No inventar** helpers ni mensajes que ya existan. **Índice por archivo (este repo):** [UTILIDADES-SISTEMA.md](UTILIDADES-SISTEMA.md). La tabla siguiente amplía el criterio; si hay discrepancia, priorizar la lista de archivos reales en UTILIDADES-SISTEMA.
+
+### Front — `client/src/utils/`
+
+| Archivo | Uso | Reutilizar para |
+|---------|-----|------------------|
+| `zodFieldErrors.ts` | Errores de validación Zod en formularios | `getZodFieldErrors`, `clearFieldError`, `getFieldErrorProps`, tipo `FieldErrors` — usar en todo form con Zod |
+| `constantes.ts` | Mensajes y textos | `CONFIRM_ELIMINAR_MENSAJE`, `CONFIRM_ELIMINAR_LABEL`, `CONFIRM_ELIMINAR_TITULO`, `CONFIRM_EXPORTAR_*`, `MSG_*`, `MSJ_SIN_PERMISO` — no hardcodear estos textos |
+| `formatters.ts` | Formato de fechas y números para UI | `formatFecha`, `toDateInput`, `toDateInputValue`, `toDateTimeInput`, `fromDateTimeInput`, `toNum` — no crear otro formatFecha |
+| `formatMoneda.ts` | Moneda Argentina | `formatMonedaAr`, `parseMonedaAr` |
+| `dateRanges.ts` | Rangos de fechas (filtros, reportes) | `defaultRangoFechas`, `rangoEsteMes`, etc. |
+| `exportXlsx.ts` | Exportar Excel | `exportarXlsx`, `descargarPlantillaImportacion*` |
+| `gastoImportXlsx.ts` | Plantilla y parseo de importación de gastos | `descargarPlantillaImportacionGastos`, `parseImportacionGastos` |
+| `cuentaCorrientePdfModel.ts` | Modelo PDF cuenta corriente / consignación / caja | `CuentaCorrientePdfModel`, `saldoColorModeTextClass` |
+| `exportVentaReciboFromHtml.ts` | Export PDF desde DOM (portrait o landscape) | `buildVentaReciboPdfFromElement`, `downloadVentaReciboFromElement`, `printVentaReciboFromElement` |
+| `ventaReciboTheme.ts` | Textos fijos recibo venta | `VENTA_RECIBO_THEME` |
+| `filterOptions.ts` | Catálogos y filtros para desplegables | `toSearchableOptions`, `shouldShowAllFilterOption` — ver §12 desplegables |
+| `modalFormState.ts` | Helpers de formularios con fecha/hora y limpieza de errores | `createDateTimeFormDefaults`, `splitDateTimeForForm`, `updateFormField`, `updateFormPatch`, `parseDecimalPreview` |
+
+### Front — hooks y componentes a reutilizar
+
+- Paginación/orden: `usePagination`, `useServerPagination`, `useSort` (`client/src/hooks/`).
+- Listado con filtro de texto: `useListFilters` (filtro + debounce + reset de página).
+- Estado de listado (loading/error/vacío): `PageState` + `deriveListStatus` (`client/src/components/ui/PageState.tsx`).
+- Confirmaciones: `useConfirm`, `useConfirmCancel` desde `ConfirmDialog.tsx`.
+- **Exportaciones y operaciones que tardan:** `useWait` desde `WaitOverlay.tsx` (`showWait(mensaje)`, `hideWait()` en finally). Mismo formato que Excel: overlay de espera (ver § 9.3).
+- Listas maestras y queries compartidas: `useSharedQueries` (useMonedas, useCuentas, useColumnasVista, usePersonal, etc.).
+- **Desplegables de catálogo:** `SearchableOptionSelect` + `toSearchableOptions` (ver §12). No usar `<select>` nativo salvo excepción documentada.
+
+### Back — `server/src/utils/` y `lib/`
+
+| Archivo | Uso | Reutilizar para |
+|---------|-----|------------------|
+| `errores.ts` | Mensajes de error al cliente | Constantes `ERR_*` — usarlas en ValidationError/AppError; no escribir strings sueltos |
+| `validacion.ts` | Params y query | `parseIdParam`, `parsePaginationSort` — paginación y orden solo con estos; no existe parseLimitOffset |
+| `constants.ts` | Límites y paginación | `MAX_PAGE_SIZE`, `safePagination`, etc. |
+| `dateTimeArgentina.ts` | Fechas naive de negocio en hora Argentina | `parseNaiveDateTimeAsArgentina`, `parseArgentinaDateBoundary`, `formatArgentinaDateTime`, `formatArgentinaDateOnly` |
+| `AppError.ts` | Errores HTTP | `AppError`, `ValidationError`, `NotFoundError` — lanzar estos, no res.status() manual |
+| `queryHelpers.ts` | Filtros Prisma reutilizables | `buildContainsFilter` |
+| `wordMatch.ts` | Búsqueda con borde de palabra para MySQL | `mysqlWordBoundaryRegex` |
+| **`auditFields.ts`** | **Campos de auditoría en entidades** | **`auditFieldsForCreate(userId)`** en create y **`auditFieldsForUpdate(userId)`** en update para rellenar idUsuarioRegistra, fechaRegistra, idUsuarioModifica, fechaModifica. La ruta pasa `req.session?.user?.id` al service. Ver § 9.9. |
+| `lib/auditLog.ts` | Auditoría | `logAudit(accion, userId, idAfectado, meta)` en operaciones sensibles |
+| `lib/logger.ts` | Logging | `logger` para debug/error en servicios |
+
+### Tipos
+
+- **Front:** Los DTOs y filas de listados deben centralizarse en `client/src/api/types.ts` (y reexportarse desde ahí). `client/src/api/client.ts` puede reexportar para compatibilidad, pero **las pages no deben depender de la capa de fetch solo para tipos**: importar desde `api/types` o desde el hook. No duplicar tipos; importar desde la fuente única o desde el hook que ya los expone.
+- **Back:** Los schemas Zod en `server/src/schemas/` definen los tipos de entrada; los servicios usan Prisma o tipos derivados. No definir el mismo DTO en varios sitios sin necesidad.
+
+---
+
+## 11. Principios de código: reutilización, mantenibilidad, rendimiento
+
+Usar **buenas prácticas de programación sencillas y fáciles de seguir**, optimizadas tanto para el **entendimiento de una persona** como para la **velocidad y eficacia del sistema**. El código debe ser **fácil de mantener por una persona** que conozca el stack. La IA debe actuar con criterio de largo plazo, no solo “que funcione ya”.
+
+### Reutilizar y estandarizar
+
+- Si algo ya existe (hook, util, constante, patrón), **usarlo**. No duplicar ni reescribir “a mi manera”.
+- Si la misma lógica se repite en dos o más sitios, **extraer** a un util, hook o función compartida y usarla en todos. Estandarizar en un solo lugar.
+- Si se detecta que algo que se está escribiendo **serviría en otros flujos** (otra pantalla, otro módulo), implementarlo como utilidad reutilizable desde el inicio (en `utils/`, `hooks/` o `services/` según corresponda), no como código inline que después habría que refactorizar.
+
+### Código prolijo y documentado
+
+- Código **legible**: nombres claros, funciones acotadas, no anidar más de lo necesario. Que un humano pueda seguir el flujo sin perderse.
+- **Comentarios** cuando la intención no sea obvia: qué hace un bloque, por qué se toma una decisión (ej. “no validar aquí porque ya se validó en el service”). No comentar lo obvio; sí lo que evita malentendidos.
+- **No extenderse por las ramas**: mantener el cambio enfocado. Si el requerimiento es “arreglar X”, no refactorizar Y y Z a la vez salvo que sea estrictamente necesario. Un cambio = un objetivo claro; así el diff es revisable y el riesgo acotado.
+
+### Dudas y preguntas
+
+- Si algo **no sale bien** (requisito ambiguo, conflicto con código existente, dos formas válidas de hacerlo), **preguntar antes** de implementar. No adivinar; pedir clarificación.
+- Si hay **riesgo** de romper algo existente o de elegir un camino que después sea difícil de revertir, avisar y proponer alternativas.
+
+### Facilidad para el humano
+
+- El código debe poder ser **retomado por una persona**: que entienda qué hace cada archivo, dónde está cada responsabilidad y cómo seguir el hilo (page → hook → api → backend). Evitar “magia” o patrones raros que solo la IA entienda.
+- Nombres de archivos, funciones y variables **consistentes** con el resto del proyecto (ver nombres ya usados en hooks, utils, services).
+
+### Proactividad y utilidades
+
+- Si al implementar algo se ve que **podría ser una buena utilidad** para otros flujos (formateo, validación, cálculo, constante), proponerla o implementarla en el lugar correcto (utils/hooks/schemas) y usarla ahí y donde aplique. Ser proactivo: no dejar “para después” lo que ya se puede estandarizar.
+- Generar **ideas** cuando sea razonable: “esto podría extraerse a un hook” o “convendría un schema compartido para X” — y, si el alcance lo permite, hacerlo.
+
+### Rendimiento y eficacia
+
+- **Rendimiento:** Pensar en la velocidad del sistema. Evitar trabajo innecesario: no hacer fetches duplicados, no recalcular en cada render lo que puede ser memoizado o derivado una vez. Usar React Query para caché e invalidación; paginación en listados grandes; no cargar datos que no se muestran.
+- **Fugas de memoria y deterioro:** En frontend: cancelar suscripciones y requests al desmontar (cancelledRef, AbortController, cleanup en useEffect). No dejar timers (setInterval, setTimeout) sin clear. No retener referencias grandes en closures innecesarias. En backend: no acumular datos en memoria sin límite; usar streams o procesamiento por lotes cuando los payloads sean grandes (imports, reportes).
+- **Buenas prácticas:** Listados con muchos ítems: paginación o virtualización. Validar tamaño y tipo de archivos en uploads. Transacciones en operaciones multi-tabla. No hacer N+1 queries; usar includes/joins o consultas batch cuando corresponda.
+
+Resumen: **buenas prácticas sencillas y fáciles de entender; código reutilizable, limpio y documentado; preguntar si hay duda; fácil para quien lo mantenga; proactivo con utilidades; optimizado para velocidad del sistema y sin fugas ni cuellos de botella.**
+
+---
+
+## 12. UI: tipografía, paleta y diseño responsive (móvil, tablet, escritorio)
+
+El sistema tiene una **identidad visual coherente**. Cualquier pantalla o componente nuevo debe respetarla y verse bien en **celular, tablet y computadora**.
+
+### Tipografía y variables de diseño
+
+- **Fuentes:** El sistema usa `--font-display` (Fraunces) y `--font-body` (Plus Jakarta Sans). Usar `font-family: var(--font-body)` (o `inherit`) en textos; no introducir otras fuentes ni tamaños arbitrarios.
+- **Tamaños:** Usar las variables de `client/src/index.css`: `--font-size-h1`, `--font-size-h2`, `--font-size-h3`, `--font-size-body`. No hardcodear `font-size` en px salvo que exista una variable equivalente.
+- **Espaciado:** Usar la escala del sistema: `--spacing-4`, `--spacing-8`, `--spacing-16`, `--spacing-24`, `--spacing-32`, `--page-block-gap`. Botones e inputs: `--btn-height`, `--input-height`. Bordes: `--radius`, `--radius-sm`, `--radius-md`.
+- **Sombras:** `--shadow-sm`, `--shadow-card`, `--shadow-card-hover`; no inventar sombras nuevas salvo necesidad clara.
+
+Referencia única: **`client/src/index.css`** (`:root` y clases globales).
+
+### Convención CSS: Modules vs global
+
+- **CSS Modules** (`.module.css`): componentes de layout/UI reutilizables (Layout, Modal, Toast, Pagination, Login, Dashboard, ConfigColumnasModal, AbmGenerico, WaitOverlay). Crear `.module.css` junto al componente.
+- **Clases globales** (`index.css`): tablas (`.data-table`, `.table-section`, `.col-*`), formularios (`.form-input`, `.modal-form`), botones (`.btn-*`), filtros (`.filters-bar`), páginas (`.page-wrap`, `.toolbar`). Código nuevo: componente UI → module; estilo compartido → global.
+- **Variables**: `:root` en `index.css` (tokens, colores, espaciado). No inventar colores ni tamaños fuera.
+
+### Paleta de colores
+
+- **Siempre** usar variables CSS del sistema. No definir colores hex/rgb nuevos en componentes.
+- **Fondo y superficie:** `--color-bg`, `--color-surface`, `--color-surface-elevated`, `--color-bg-subtle`, `--color-bg-muted`.
+- **Texto:** `--color-text`, `--color-text-muted`.
+- **Bordes:** `--color-border`.
+- **Acento principal (enlaces, botón principal, focus):** `--color-primary`, `--color-primary-hover`, `--color-primary-light`, `--color-primary-focus`.
+- **Botones por acción:** Usar las clases existentes (`.btn-primary`, `.btn-register`, `.btn-new`, `.btn-edit`, `.btn-delete`, `.btn-ghost`, `.btn-columns`, `.btn-export`, `.btn-clear`) y sus variables `--btn-*-bg`, `--btn-*-hover`, `--btn-*-text`. Cada intención debe tener identidad propia: no reutilizar exactamente el mismo color para acciones distintas ni crear variantes locales hardcodeadas.
+- **Labels cortos en toolbars:** En barras de acciones principales usar textos cortos y consistentes. Preferir `Excel`, `PDF`, `Nuevo mov.`, `Ajustar`, `Recalcular`, `Columnas`. Evitar textos largos como `Exportar a PDF` o `Nuevo movimiento` salvo que el contexto realmente necesite desambiguación.
+- **Exportaciones unificadas:** Las acciones de exportación de archivo deben compartir variante visual del sistema (`btn-export`) tanto en botones completos como en acciones por fila con icono. No crear botones locales especiales para PDF/Excel si la intención funcional es exportar o descargar un archivo.
+- **Excel analizable:** En XLSX de negocio los importes, cantidades, saldos, cotizaciones y similares deben exportarse como números reales. Nunca concatenar moneda o símbolo en la misma celda (`$ 1.500 ARS`); la moneda va en su propia columna y el valor numérico en otra, para que Excel permita sumar, ordenar, filtrar y graficar sin limpieza manual.
+- **Tablas:** `--color-table-header`, `--color-table-header-text`, `--color-table-cell`, `--color-table-cell-hover`.
+- **Semánticos:** `--color-cc-deuda`, `--color-cc-favor` para saldos; si se necesita error/warning, usar las variables ya definidas en el sistema.
+
+Cualquier color nuevo debe **combinar con esta paleta** (grises fríos, acento azul/índigo contenido). No añadir tonos que rompan la coherencia.
+
+### Responsive: móvil, tablet, escritorio
+
+- **Breakpoints centralizados** (en `index.css`): `--bp-mobile: 480px`, `--bp-tablet: 768px`, `--bp-desktop: 1024px`, `--bp-wide: 1280px`. Usar `min-width` (mobile-first) cuando se añadan media queries; alinear con los `@media` ya usados en el proyecto (p. ej. 480px, 600px, 768px, 900px).
+- **Objetivo:** Que cada pantalla se vea **prolija y usable** en los tres contextos: celular (columnas apiladas, tablas en formato cards si aplica), tablet (layout intermedio) y escritorio (vista completa).
+- Reutilizar patrones ya existentes: tablas con `.table-cards-mobile` y media queries que pasan a cards en pantallas chicas, modales y formularios que se adaptan al viewport, botones y filtros que no se salgan del ancho.
+- **Táctil:** En pantallas táctiles (tablet/móvil), áreas clicables con tamaño suficiente; no depender solo de hover. El sistema ya usa `@media (pointer: coarse)` donde aplica; mantener ese criterio.
+
+### Desplegables (select / combo de catálogo)
+
+En **filtros, formularios y fichas** (moneda, proveedor, categoría, tipo de costo, sucursal, estado, etc.):
+
+- **Prohibido** usar `<select>` HTML nativo para elegir un ítem de catálogo en pantallas nuevas o refactors. No mapear `<option>` a mano si ya existe lista `{ id, nombre }`.
+- **Obligatorio:** `SearchableOptionSelect` (`client/src/components/ui/SearchableOptionSelect.tsx`) con opciones armadas vía `toSearchableOptions(...)` de `client/src/utils/filterOptions.ts`.
+- **Errores Zod:** aplicar `getFieldErrorProps(...)` al desplegable y mensaje inline con `id="{campo}-error"` (mismo patrón que inputs).
+- **`emptyLabel`:** `"Seleccione"` en formularios obligatorios; `"Todas"` / `"Todos"` en filtros cuando `value === 0` es válido.
+- **Excepción — Gestionar catálogo inline:** si el formulario abre el ABM de la lista desde el mismo campo, usar `SelectWithManage` (no `SearchableOptionSelect` suelto). Ver subsección siguiente.
+- **Referencias:** `client/src/components/cliente/ClienteAltaModal.tsx`, `client/src/pages/ProveedoresCuentaCorriente.tsx`, `client/src/pages/InventariosPage.tsx`, `client/src/pages/GastoGrupoFormPage.tsx`.
+
+### Select con botón para abrir ABM desde formularios (Gestionar)
+
+Cuando un formulario tiene un **select** que depende de una lista maestra (moneda, sucursal, provincia, etc.) y se permite **abrir el ABM de esa lista** desde el mismo modal (quick-add / gestionar):
+
+- **Estructura:** Usar el contenedor `.select-with-manage-wrap` y el botón con clase `.select-with-manage-btn` (estilos en `client/src/index.css`).
+- **Icono obligatorio:** El botón debe mostrar el **icono de lápiz/edición** (`IcoPencil`), no el de más (+). Es la norma general del sistema: “gestionar/editar esta lista” = lápiz.
+- **Accesibilidad:** Incluir `title` y `aria-label` descriptivos (ej. “Gestionar monedas”, “Gestionar sucursales”).
+- **Referencia de código:** `client/src/pages/SistemaCuentas.tsx` (select Moneda y Sucursal con botón que abre `AbmGenericoModal`).
+
+### Resumen para la IA
+
+- **Tipografía:** Solo variables del sistema (`--font-body`, `--font-size-*`); no nuevas fuentes ni tamaños sueltos.
+- **Colores:** Solo variables de `index.css`; paleta coherente; no hex/rgb nuevos.
+- **Responsive:** Mobile-first; breakpoints alineados al sistema; que se vea bien y sea usable en celular, tablet y PC.
+- **Aspecto general:** Prolijo, coherente con el resto del sistema, optimizado para todos los dispositivos.
+- **Desplegables de catálogo:** `SearchableOptionSelect` + `toSearchableOptions`; no `<select>` nativo (ver subsección «Desplegables» en este §12).
+- **Botón “Gestionar” junto a select:** Siempre icono de lápiz (`IcoPencil`), clases `select-with-manage-wrap` y `select-with-manage-btn`.
+
+---
+
+## 13. Calidad y mantenibilidad (reglas de auditoría)
+
+- **Constantes centralizadas:** IDs y constantes de negocio en `server/src/utils/constants.ts` (ej. `ID_ROL_ADMIN`). No duplicar en varios archivos.
+- **Evitar N+1:** Si un listado necesita datos derivados (ej. count por ítem), usar `_count` de Prisma o includes en una sola query; no hacer `Promise.all` de N requests.
+- **Queries vs mutations:** `*Query.ts` solo queries; `*Abm.ts` para mutations. No mezclar en el mismo archivo.
+- **Sin wrappers innecesarios:** Si un hook solo re-exporta otro (ej. `useLayoutUser` → `useUser`), eliminar y usar el original.
+- **Iconos:** Importar desde `client/src/components/Icons.tsx`; no definir SVGs locales duplicados (IcoCheck, IcoSortAsc, IcoSortDesc, etc.).
+- **User desde contexto:** Layout y componentes consumen `useUser()` del contexto; no pasar `user` como prop si ya está en UserProvider.
+- **API REST:** Errores reales → `res.status(500).json({ error })`; no devolver 200 con `metricsError` u otro campo de error.
+- **Limpieza de datos:** Tokens temporales (recuperación clave, etc.) expirados o usados: limpiar al iniciar el servidor o con job periódico.
+- **Query strings:** Usar `URLSearchParams`; no concatenar strings manualmente.
+- **ApiError:** Incluir `url` y `method` opcionales para facilitar debug en producción.
+- **Dead code:** Eliminar schemas, hooks o funciones no usados; verificar con grep antes de añadir.
+- **Prisma:** Para búsquedas `LIKE` en `nombre`, añadir `@@index([nombre])` (o `@@index([nombre(length: 100)])` si es `@db.Text`).
+- **⚠️ NavLink en sidebar — `key` y `end`:** Cuando dos ítems del menú comparten el mismo valor de `to` (ej. dos entradas con distinta etiqueta hacia la misma ruta):
+  - Usar `key={\`${to}__${label}\`}` — **nunca** `key={to}`. Con `key={to}` React genera claves duplicadas y corrompe el render del menú.
+  - Agregar `end: true` a los ítems con rutas “padre” cortas cuando existan subrutas bajo el mismo prefijo, para que NavLink no marque el padre activo en hijos que no corresponden. Sin `end: true`, el match por prefijo puede resaltar el ítem equivocado.
+
+---
+
+## 14. Tooltips (utilidad global)
+
+- **Componente oficial:** `client/src/components/ui/Tooltip.tsx` — wrapper `<Tooltip content="...">`. Ver también la prop `tooltip="..."` de `<Button>` en `client/src/components/ui/Button.tsx`.
+- **Cuándo usarlo:**
+  - Botones icon-only (`btn-icon-only`) que no tienen texto visible.
+  - Botones de toolbar cuyo texto sea muy breve (`Excel`, `PDF`, `Columnas`, `Ajustar`, `Recalcular`) y donde un texto de ayuda agrega valor real.
+  - No agregar tooltips en botones con texto descriptivo largo ni en campos de formulario.
+- **Textos de referencia (usar estos o similares):**
+
+  | Botón | Tooltip |
+  |---|---|
+  | Columnas | "Elegí las columnas visibles" |
+  | Excel | "Exporta la tabla a Excel" |
+  | PDF (toolbar) | "Descarga el detalle en PDF" |
+  | PDF (fila) | "Descarga el PDF de esta fila" |
+  | Ver movimientos | "Ver movimientos" |
+  | Nuevo mov. | "Registra un movimiento manual" |
+  | Ajustar | "Ajusta el saldo a un valor objetivo" |
+  | Recalcular | "Recalcula el saldo desde los movimientos" |
+  | Nuevo gasto | "Registra un nuevo gasto" |
+  | Nuevo pago | "Registra un pago al proveedor" |
+  | Editar (fila) | "Modificar [entidad]" |
+  | Eliminar (fila) | "Eliminar [entidad]" |
+
+- **Prohibido:** Usar el atributo HTML nativo `title` como única fuente de tooltip visible. Al agregar `<Tooltip>` a un botón que ya tenía `title`, **eliminar** el `title` en el mismo commit.
+- **Accesibilidad:** El componente usa `role="tooltip"` y `aria-describedby` automáticamente. El `aria-label` en botones icon-only se mantiene (screen readers no leen `role="tooltip"`).
+- **Posición:** `placement="top"` (default) para botones en toolbars centrales. Usar `placement="bottom"` si el botón está en el borde superior de la pantalla y el tooltip se cortaría.
+- **Textos:** Frases cortas orientadas a acción. Sin puntos al final. Máximo 5-6 palabras.
+- **⚠️ Portal + CSS — incompatibilidad crítica:** El componente usa `createPortal → document.body` con `position: fixed`. Por esto:
+  - El CSS module **nunca** debe tener selectores `:hover .tip` ni `.wrap:hover .tip`. El tooltip NO está dentro del trigger en el DOM, así que esos selectores no disparan.
+  - La visibilidad se controla **exclusivamente** con la clase JS `.visible` (seteada desde estado React en `onMouseEnter/Leave/Focus/Blur`).
+  - Si en algún momento se migra (o regresa a) un enfoque CSS-only (sin portal), hay que reescribir el CSS desde cero. No mezclar los dos enfoques en el mismo archivo.

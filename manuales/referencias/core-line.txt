@@ -1,0 +1,32 @@
+Reglas históricas de origen, sin aplicación automática.
+
+---
+description: Línea principal fullstack para todo cambio
+alwaysApply: true
+---
+
+# Línea principal (core)
+
+- **Leer primero:** `manuales/LINEA_UNICA_FULLSTACK.md` y `manuales/IA-REGLAS-RIGUROSAS.md`.
+- **Anti-alucinación:** si un archivo, util, script, ruta o componente no aparece por búsqueda real en el repo, no asumirlo ni citarlo como si existiera. Para utils compartidos, verificar primero `manuales/UTILIDADES-SISTEMA.md`; para estado real del proyecto, verificar `auditorias/matriz-auditoria-webbase.md`.
+- **Arquitectura (no negociable):** Frontend `page -> hook/service -> api`; backend `route -> validate -> service -> prisma`. Las pages nunca importan ni llaman `api` directamente. Los componentes de dominio también deben consumir hooks/services; solo componentes genéricos data-aware dueños del contrato compartido pueden tocar `api` de forma explícita.
+- **Prohibido:** Añadir librerías nuevas de estado/fetch/validación (no Redux, axios, yup). Usar React Query + Zod + `client/src/api/` existente. No poner lógica de negocio en routes ni en pages.
+- **Prohibido:** Omitir `validateBody`/`validateQuery` o `requirePermiso`/`requireAuth` en backend. No exponer endpoints que mutan sin chequeo de permisos.
+- **Prohibido:** Mantener compatibilidad legacy silenciosa "por si acaso". Si una ruta, hook, theme, selector CSS o mapping deja de estar soportado, eliminarlo o documentarlo como excepción temporal explícita.
+- **Prohibido:** Reducir un set soportado en UI/TypeScript y dejar ramas muertas en CSS, unions, constantes o localStorage mappings. La poda debe ser completa en la misma iteración.
+- Preferir extender patrones existentes (ver IA-REGLAS-RIGUROSAS para referencias de código). Reutilizar hooks en `client/src/hooks/` y utils antes de crear nuevos.
+- Llamadas HTTP nuevas: definir en `client/src/api/` (client.ts o api/sistema/*.ts) usando `request(...)` de `client/src/api/core.ts` como default. Lógica nueva en backend: en `server/src/services/`, no en routes.
+- Formularios/modales: Cancelar a la izquierda, acción principal a la derecha; cerrar al guardar/eliminar correcto; usar `modal-form-actions--cancel-left`; formularios con Zod usan `noValidate`.
+- Formularios con Zod: errores visuales obligatorios y unificados. Usar `zodFieldErrors.ts` para mapear errores, aplicar `getFieldErrorProps(...)` en los campos y limpiar el rojo al corregir cada input.
+- Desplegables de catálogo (filtros, formularios, fichas): usar `SearchableOptionSelect` + `toSearchableOptions` (`filterOptions.ts`). Prohibido `<select>` nativo salvo `SelectWithManage` u otra excepción documentada en IA-REGLAS §12.
+- Fechas/hora de negocio: distinguir siempre la fecha editable del usuario (`fecha`) de la auditoría (`fechaRegistra`/`fechaModifica`). Los datetimes naive del sistema se interpretan como hora Argentina; no convertirlos implícitamente a UTC.
+- Tablas de ABM/listados: ordenamiento por columna obligatorio. Si una pantalla usa `DataTable` o una tabla equivalente, debe conectar `useSort`/`toggleSort`/`getSortDir` y marcar las columnas de datos como ordenables salvo excepción documentada.
+- Evitar requests zombis: usar React Query o cancelación (cancelledRef/AbortController). Todas las rutas en App.tsx deben ser `lazy()`.
+- Shared UI y shells visuales: sin estilos inline para layout/colores/tipografía salvo geometría runtime real; usar CSS modules e `index.css`. Todo color/sombra/radio compartido sale de tokens globales.
+- Fichas ABM (alta/edición de cliente, proveedor, producto, etc.): sin kickers “Ficha …”, subtítulos explicativos ni párrafos guía; solo `h1` y labels de campos; shell `FichaFormPage.module.css` (ver `frontend-standards.mdc`, LINEA_UNICA §4.1). Subsecciones internas: `formSectionCard` + `formSectionTitle` (`forms.css`); no borde lateral primary en títulos de bloque.
+- Toolbars y acciones repetidas: labels breves y consistentes (`Excel`, `PDF`, `Nuevo mov.`, `Columnas`, etc.) y reutilización de variantes visuales compartidas (`btn-export`, `btn-new`, `btn-edit`, etc.). No crear estilos o naming locales para la misma intención.
+- Naming funcional UI/Tablas/Export: usar siempre nombres derivados del dominio/BD (ej. `ImporteTotal` → “Importe total”, `IdMonedaCC` → “Moneda CC”) con mejora de legibilidad para usuario; no inventar aliases ambiguos (“Cobro”, “Pago”, etc.) si existe un nombre canónico en modelo/SQL. Mantener consistencia entre formulario, listados, filtros, vistas configurables y exports.
+- Exportaciones XLSX de negocio: separar unidad/moneda del valor y exportar los campos numéricos como números reales. No concatenar texto monetario con el importe si después Excel debe servir para análisis.
+- Al terminar: hacer `npm run build` en client y/o server según lo tocado.
+
+**Calidad y mantenibilidad:** Usar buenas prácticas sencillas y fáciles de seguir; optimizar tanto para que una persona entienda el código como para la velocidad del sistema. Reutilizar y estandarizar; extraer lógica compartida a utils/hooks/services. Código claro y documentado; cada cambio enfocado (sin ampliar alcance). Si algo no está claro o es arriesgado, preguntar antes de implementar. El código debe ser comprensible para quien lo mantenga. Ser proactivo: si algo puede ser una utilidad reutilizable, implementarlo como tal. **Rendimiento:** Evitar fetches duplicados y trabajo innecesario; usar React Query, paginación, cleanup (cancelledRef/AbortController, clear de timers); sin fugas de memoria ni crecimiento ilimitado en memoria. Ver IA-REGLAS-RIGUROSAS sección 11.

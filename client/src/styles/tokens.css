@@ -1,0 +1,469 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Tipografía y layout — base ERP profesional (Inter + Jakarta fallback). */
+:root {
+  color-scheme: light;
+  --paper:#fff;
+  --canvas:#f6f7f9;
+  --ink:#171c26;
+  --secondary:#545d6d;
+  --rule:#e1e4e9;
+  --field-border:#939ba7;
+  --postal:#eebd31;
+  --tint:#fff5d6;
+  --success:#006855;
+  --warning:#984b07;
+  --error-ink:#a42830;
+  --soft-shadow:0 2px 4px #171c2605;
+  --curve:14px;
+  --space:16px;
+  --touch:44px;
+  --dock:0px;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', SFMono, Consolas, 'Liberation Mono', Menlo, monospace;
+  --font-feature-numeric: 'tnum' 1, 'cv11' 1, 'ss01' 1;
+  --font-size-h1: 22px;
+  --font-size-h2: 18px;
+  --font-size-h3: 15px;
+  --font-size-body: 13.5px;
+  --spacing-form-fields: 14px;
+  --spacing-form-sections: 20px;
+  /* Escala de espaciado (UI Refactor §8): 4, 8, 16, 24, 32px */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 10px;
+  --spacing-16: 14px;
+  --spacing-24: 20px;
+  --spacing-32: 28px;
+  /* Alturas recomendadas (UI Refactor §6, §7).
+     Zona superior compacta: prioridad de espacio para la tabla. */
+  --btn-height: 32px;
+  --input-height: 32px;
+  --filter-input-height: 28px;
+  --table-row-height: 36px;
+  /* Columna Acciones en tablas (listados, ABM genérico, modales): regla única */
+  --table-actions-padding-x: 0.45rem;
+  --table-actions-padding-y: 0.2rem;
+  --table-actions-gap: 0.35rem;
+  --table-actions-btn-size: 26px;
+  --table-actions-btn-size-mobile: 32px;
+  --table-actions-icon-size: 14px;
+  --card-radius: 8px;
+  /* Paneles ABM / fichas / modales de catálogo: esquinas más cuadradas que --card-radius */
+  --panel-radius-tight: 6px;
+  --sidebar-width: 264px;
+  /* Espaciado entre recuadros de listado (título, filtros, paginación, tabla). */
+  --page-block-gap: 0.6rem;
+  --page-block-gap-tight: 0.15rem;
+  /* Slot derecho del .page-header: alineado a toolbar típico (Columnas + Excel + Nuevo). */
+  --page-header-actions-min: 300px;
+
+  /* Breakpoints centralizados (mobile-first: usar min-width para desktop) */
+  --bp-mobile: 480px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1024px;
+  --bp-wide: 1280px;
+  --bp-xl: 1600px;
+
+  /* Sidebar: recuperar acento original del menú lateral */
+  --sidebar-bg: #FAFBFC;
+  --sidebar-text: #1F2937;
+  --sidebar-border: #E5E7EB;
+  --sidebar-muted: #6B7280;
+  --sidebar-accent: #4F46E5;
+  --sidebar-accent-hover: #6366F1;
+  --sidebar-text-strong: #111827;
+  --sidebar-surface-soft: #F3F5F8;
+  --sidebar-accent-soft: #EEF2FF;
+  /* Paleta base ERP — neutros perlados con superficies blancas elevadas.
+     El fondo de página es gris perla cálido para que las cards blancas
+     destaquen con jerarquía clara (fondo → superficie elevada → borde). */
+  --color-bg: #F1F4F8;
+  --color-surface: #F6F8FB;
+  --color-surface-elevated: #FFFFFF;
+  --color-border: #E2E7ED;
+  --color-border-strong: #C6CDD7;
+  --color-text: #1B2533;
+  --color-text-muted: #5C6877;
+  /* Tabla: header oscuro corporativo (continuidad con menú lateral) — un
+     toque menos saturado para reducir fatiga visual en uso prolongado. */
+  --color-table-header: #f8f9fb;
+  --color-table-header-text: var(--secondary);
+  --color-table-header-hover: var(--tint);
+  --color-table-cell: #FFFFFF;
+  --color-table-cell-hover: #F2F5FA;
+  --color-bg-subtle: #ECEFF3;
+  --color-bg-muted: #E4E8EE;
+
+  /* Acento corporativo — azul corporate desaturado tipo SAP Fiori. Único
+     color de marca para CTA, foco y links. Saturación moderada para no
+     fatigar la vista en sesiones largas de operación. */
+  --color-primary: #2D6BD6;
+  --color-primary-hover: #2358B7;
+  --color-primary-active: #1C4A99;
+  --color-primary-light: rgba(45, 107, 214, 0.10);
+  --color-primary-soft: rgba(45, 107, 214, 0.18);
+  --color-primary-muted: #EAF1FB;
+  --color-primary-focus: rgba(45, 107, 214, 0.22);
+
+  /* Cuentas corrientes: saldo positivo = deuda (rojo), saldo negativo = a favor (verde) */
+  --color-cc-deuda: #b71c1c;
+  --color-cc-favor: #1b5e20;
+  --color-saldo-positive-bg: rgba(34, 197, 94, 0.2);
+  --color-saldo-positive-text: #15803d;
+  --color-saldo-positive-border-soft: rgba(34, 197, 94, 0.35);
+  --color-saldo-negative-bg: rgba(239, 68, 68, 0.2);
+  --color-saldo-negative-text: #b91c1c;
+  --color-saldo-negative-border-soft: rgba(239, 68, 68, 0.35);
+  --color-saldo-zero-bg: rgba(107, 114, 128, 0.2);
+  --color-saldo-zero-text: #4b5563;
+  --color-saldo-zero-border-soft: var(--color-border);
+
+  /* Botones ABM — una identidad por intención:
+     Nueva / Agregar línea → btn-new (verde esmeralda)
+     Guardar cambios → btn-edit (azul)
+     Registrar / Confirmar alta → btn-register (teal)
+     Acción principal / continuar → btn-primary (índigo)
+     Cancelar / Volver / secundario → btn-ghost (gris neutro)
+     Eliminar / Quitar → btn-delete (terracota)
+     Exportar → btn-export | Columnas → btn-columns | Limpiar filtros → btn-clear */
+  /* Cara base de botones — superficies planas (top == bottom para evitar gradients) */
+  --btn-face-bg-top:        #FFFFFF;
+  --btn-face-bg-bottom:     #FFFFFF;
+  --btn-face-hover-top:     #F4F6F8;
+  --btn-face-hover-bottom:  #F4F6F8;
+  --btn-face-active-top:    #ECEFF3;
+  --btn-face-active-bottom: #ECEFF3;
+  --btn-face-border:        #D0D7DE;
+  --btn-face-text:          #2F3A47;
+  --btn-face-shadow:         0 1px 0 rgba(15, 23, 42, 0.04);
+  --btn-face-shadow-hover:   0 1px 2px rgba(15, 23, 42, 0.06);
+  --btn-face-shadow-pressed: none;
+
+  --btn-new-bg:        #FFFFFF;
+  --btn-new-hover:     #F4F6F8;
+  --btn-new-border:    #D0D7DE;
+  --btn-new-text:      #2F3A47;
+
+  --btn-edit-bg:       #FFFFFF;
+  --btn-edit-hover:    #F4F6F8;
+  --btn-edit-border:   #D0D7DE;
+  --btn-edit-text:     #2F3A47;
+
+  --btn-register-bg:   #FFFFFF;
+  --btn-register-hover:#F4F6F8;
+  --btn-register-border:#D0D7DE;
+  --btn-register-text: #2F3A47;
+
+  /* Primario: misma cara neutra que "Nuevo" (sin CTA azul; jerarquía por icono/posición). */
+  --btn-primary-bg:    #FFFFFF;
+  --btn-primary-hover: #F4F6F8;
+  --btn-primary-active:#ECEFF3;
+  --btn-primary-border:#D0D7DE;
+  --btn-primary-text:  #2F3A47;
+
+  --btn-delete-bg:     #FFFFFF;
+  --btn-delete-hover:  #FBEFEF;
+  --btn-delete-border: #E5C9C9;
+  --btn-delete-text:   #B2433D;
+
+  --btn-columns-bg:    #FFFFFF;
+  --btn-columns-hover: #F4F6F8;
+  --btn-columns-border:#D0D7DE;
+  --btn-columns-text:  #2F3A47;
+
+  --btn-export-bg:     #FFFFFF;
+  --btn-export-hover:  #F4F6F8;
+  --btn-export-border: #D0D7DE;
+  --btn-export-text:   #2F3A47;
+
+  --btn-whatsapp-bg:     #25D366;
+  --btn-whatsapp-hover:  #20BD5A;
+  --btn-whatsapp-border: #1DA851;
+  --btn-whatsapp-icon:   #1A9850;
+  --btn-whatsapp-text:   #FFFFFF;
+
+  --btn-catalog-pdf-bg:     #FFFFFF;
+  --btn-catalog-pdf-hover:  #F4F6F8;
+  --btn-catalog-pdf-border: #D0D7DE;
+  --btn-catalog-pdf-text:   #2F3A47;
+
+  --btn-clear-bg:      #FFFFFF;
+  --btn-clear-hover:   #F4F6F8;
+  --btn-clear-border:  #D0D7DE;
+  --btn-clear-text:    #2F3A47;
+
+  --btn-ghost-bg:      #FFFFFF;
+  --btn-ghost-hover:   #F4F6F8;
+  --btn-ghost-border:  #D0D7DE;
+  --btn-ghost-text:    #2F3A47;
+
+  --btn-manage-bg:     #FFFFFF;
+  --btn-manage-hover:  #F4F6F8;
+  --btn-manage-border: #D0D7DE;
+  --btn-manage-text:   #2F3A47;
+
+  --btn-view-bg:       #FFFFFF;
+  --btn-view-hover:    #F4F6F8;
+  --btn-view-border:   #D0D7DE;
+  --btn-view-text:     #2F3A47;
+
+  /* Radii unificados — escala compacta tipo Linear/GitHub */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.025);
+  --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-btn-primary: 0 1px 0 rgba(15, 23, 42, 0.04);
+  --shadow-btn-primary-hover: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  /* Semánticos reutilizables */
+  --color-text-inverse: #ffffff;
+  --color-danger-bg-soft: #fef2f2;
+  --color-danger-border-soft: #fecaca;
+  --color-danger-text: #b91c1c;
+  --color-success-bg-soft: #f0fdf4;
+  --color-success-border-soft: #bbf7d0;
+  --color-success-text: #166534;
+  --color-info-bg-soft: #eef2ff;
+  --color-info-bg-soft-strong: #e0e7ff;
+  --color-info-border-soft: #c7d2fe;
+  --color-info-border-muted: #a5b4fc;
+  --color-info-text-strong: #4338ca;
+  --color-info-text-muted: #64748b;
+
+  /* Inline editor row buttons (confirm / cancel tints) */
+  --color-icon-confirm-bg: #dcfce7;
+  --color-icon-confirm-text: #16a34a;
+  --color-icon-confirm-hover-bg: #bbf7d0;
+  --color-icon-cancel-bg: #f1f5f9;
+  --color-icon-cancel-text: #64748b;
+  --color-icon-cancel-hover-bg: #e2e8f0;
+
+  /* Success alert (complement to danger-*-soft) */
+  --color-success-bg-soft-alt: #ecfdf3;
+
+  /* Calendar picker indicator tints */
+  --color-picker-time-bg: rgba(91, 91, 214, 0.08);
+  --color-picker-time-hover-bg: rgba(91, 91, 214, 0.14);
+  --color-picker-date-bg: rgba(90, 110, 181, 0.12);
+  --color-picker-date-hover-bg: rgba(90, 110, 181, 0.18);
+
+  /* Confirm dialog — botones e iconos comparten fondo vivo y glifo blanco */
+  --color-confirm-danger-bg: var(--chart-series-4);
+  --color-confirm-danger-hover: #991b1b;
+  --color-confirm-danger-border: #991b1b;
+  --color-confirm-danger-text: var(--color-text-inverse);
+  --color-confirm-warning-bg: var(--chart-series-9);
+  --color-confirm-warning-hover: #c2410c;
+  --color-confirm-warning-border: #c2410c;
+  --color-confirm-warning-text: var(--color-text-inverse);
+  --color-confirm-primary-bg: var(--color-primary);
+  --color-confirm-primary-hover: var(--color-primary-hover);
+  --color-confirm-primary-border: var(--color-primary-active);
+  --color-confirm-primary-text: var(--color-text-inverse);
+  --color-confirm-btn-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  --color-confirm-cancel-bg: #e8ecf1;
+  --color-confirm-cancel-hover: #dde2e9;
+  --color-confirm-cancel-border: #c6cdd7;
+  --color-confirm-cancel-text: #3a4552;
+  --color-confirm-focus-ring: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --color-confirm-icon-danger: var(--color-text-inverse);
+  --color-confirm-icon-danger-bg: var(--color-confirm-danger-bg);
+  --color-confirm-icon-warning: var(--color-text-inverse);
+  --color-confirm-icon-warning-bg: var(--color-confirm-warning-bg);
+  --color-confirm-icon-primary: var(--color-text-inverse);
+  --color-confirm-icon-primary-bg: var(--color-confirm-primary-bg);
+
+  /* Password prompt (clave edición) — misma jerarquía que confirm primary */
+  --color-password-prompt-btn-bg: var(--color-confirm-primary-bg);
+  --color-password-prompt-btn-hover: var(--color-confirm-primary-hover);
+  --color-password-prompt-btn-border: var(--color-confirm-primary-border);
+  --color-password-prompt-focus-ring: var(--color-confirm-focus-ring);
+  --color-password-prompt-icon: var(--color-text-inverse);
+  --color-password-prompt-icon-bg: var(--color-password-prompt-btn-bg);
+
+  /* Logout button (Layout) */
+  --color-logout-bg: linear-gradient(to bottom, #cf4b4b, #b93b3b);
+  --color-logout-border: #a73535;
+  --color-logout-shadow: rgba(120, 22, 22, 0.18);
+  --color-logout-hover-bg: linear-gradient(to bottom, #d85757, #c34242);
+  --color-logout-hover-border: #af3838;
+  --color-logout-hover-shadow: rgba(120, 22, 22, 0.22);
+
+  /* Modal close button */
+  --color-modal-close-bg: #f4f4f4;
+  --color-modal-close-hover-bg: #e8e8e8;
+  --color-modal-close-danger-bg: #dc2626;
+  --color-modal-close-danger-border: #b91c1c;
+  --color-modal-close-danger-hover-bg: #b91c1c;
+  --color-modal-close-danger-hover-border: #991b1b;
+  --color-warning-bg-soft: #fff7ed;
+  --color-warning-border-soft: #fdba74;
+  --color-warning-text: #9a3412;
+  --color-warning-hover: #7c2d12;
+
+  /* Dashboard — series Recharts y bordes KPI (solo referencias var() en TSX) */
+  --chart-series-1: #5b5bd6;
+  --chart-series-2: #c2410c;
+  --chart-series-3: #15803d;
+  --chart-series-4: #b91c1c;
+  --chart-series-5: #2563eb;
+  --chart-series-6: #be185d;
+  --chart-series-7: #6d28d9;
+  --chart-series-8: #0d9488;
+  --chart-series-9: #ea580c;
+  --chart-series-10: #0891b2;
+  --chart-series-11: #9333ea;
+  --chart-series-12: #65a30d;
+  --chart-series-13: #be123c;
+  --chart-series-14: #ca8a04;
+
+  --color-neutral-surface: #f8f9fa;
+  --color-neutral-surface-soft: #eff2f4;
+  --color-neutral-surface-muted: #e1e6ea;
+  --color-neutral-surface-hover: #d6dde3;
+  --color-neutral-text-strong: #2f3944;
+  --color-neutral-text: #5a6672;
+  --color-panel-surface: #ffffff;
+  --color-panel-surface-strong: #ffffff;
+  --color-panel-border: #E1E6ED;
+  --color-panel-border-strong: #C8CFD8;
+  --color-input-bg: #ffffff;
+  --color-input-border: #D7DDE5;
+  --color-input-border-hover: #A8B1BC;
+  --color-scrollbar-thumb: #a2aab4;
+  --color-scrollbar-thumb-hover: #6b7280;
+  --color-surface-overlay-soft: rgba(255, 255, 255, 0.5);
+  --color-backdrop-strong: rgba(17, 24, 39, 0.44);
+  --color-backdrop-soft: rgba(17, 24, 39, 0.38);
+  --color-backdrop-border-light: rgba(255, 255, 255, 0.08);
+  --color-dark-surface: #dde2e7;
+  --color-dark-surface-strong: #cfd5db;
+  --color-dark-text: #2c3640;
+  --color-dark-text-soft: rgba(44, 54, 64, 0.82);
+  --color-tooltip-bg: rgba(18, 20, 30, 0.92);
+  --color-tooltip-text: #f2f2f7;
+  --color-spinner-track: rgba(91, 91, 214, 0.16);
+  --overlay-shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
+  --overlay-shadow-md: 0 8px 20px rgba(15, 23, 42, 0.18);
+  --shadow-panel: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-panel-hover: 0 10px 26px rgba(15, 23, 42, 0.14);
+
+  /* Shell / feedback — alineado al menú lateral (Layout.module.css) */
+  --shell-bg-warm: #ece7e0;
+  --shell-bg-warm-deep: #d8d1ca;
+  --shell-surface: #f8f8f8;
+  --shell-text: #161616;
+  --shell-text-muted: #595651;
+  --shell-border: rgba(0, 0, 0, 0.14);
+  --shell-border-soft: rgba(0, 0, 0, 0.08);
+  --shell-accent: #000000;
+  --shell-backdrop: rgba(30, 30, 30, 0.28);
+
+  /* Capas globales (portales a document.body; #root usa z-index: 1 en base.css) */
+  /* Modales apilados: 10400 + n*10 hasta 10479 (modalStack.ts); por debajo de Wait. */
+  --z-modal: 10400;
+  /* Popovers dentro de modal (SearchableOptionSelect, TimePicker); no modales completos. */
+  --z-modal-popover: 10450;
+  --z-wait-overlay: 10480;
+  --z-toast: 10500;
+  --z-media-fullscreen: 10600;
+  --z-confirm-dialog: 11000;
+  --z-password-prompt: 11100;
+
+  --feedback-surface: #ffffff;
+  --feedback-text: #111111;
+  --feedback-text-secondary: #333333;
+  --feedback-border-neutral: #e0e0e0;
+
+  --feedback-success-bg: #ffffff;
+  --feedback-success-accent: #10b981;
+
+  --feedback-edit-bg: #ffffff;
+  --feedback-edit-accent: #3b82f6;
+
+  --feedback-info-bg: #ffffff;
+  --feedback-info-accent: #8b5cf6;
+
+  --feedback-delete-bg: #ffffff;
+  --feedback-delete-accent: #ef4444;
+
+  --feedback-error-bg: #ffffff;
+  --feedback-error-accent: #f97316;
+
+  --toast-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+  --shadow-tooltip: 0 4px 14px rgba(0, 0, 0, 0.22);
+  --sidebar-preview-deep-tech: #0F172A;
+  --sidebar-preview-midnight-blue: #0C1929;
+  --sidebar-preview-cloud-white: #FAFBFC;
+  --layout-theme-dark-bg: #0d0d0d;
+  --layout-theme-dark-bg-strong: #000000;
+  --layout-theme-dark-text: #f7fbff;
+  --layout-theme-dark-muted: #a4b4c7;
+  --layout-theme-dark-border: rgba(151, 171, 192, 0.18);
+  --layout-theme-dark-border-soft: rgba(151, 171, 192, 0.1);
+  --layout-theme-dark-scrollbar: rgba(188, 203, 219, 0.28);
+  --layout-theme-dark-accent: #7cc4ff;
+  --layout-theme-dark-hover-text: #ebf6ff;
+  --layout-theme-dark-group-icon: #8da5bf;
+  --layout-theme-dark-group-trigger: #d6e3f1;
+  --layout-theme-dark-hover-bg: rgba(124, 196, 255, 0.1);
+  --layout-theme-dark-trigger-bg: rgba(255, 255, 255, 0.04);
+  --layout-theme-dark-trigger-hover-bg: rgba(124, 196, 255, 0.14);
+  --layout-theme-dark-trigger-open-bg: rgba(124, 196, 255, 0.2);
+  --layout-theme-dark-panel-bg: rgba(10, 10, 10, 0.96);
+  --layout-theme-dark-shadow: 1px 0 0 rgba(0, 0, 0, 0.18);
+  --layout-theme-dark-shadow-inverse: 0 -1px 0 rgba(0, 0, 0, 0.18);
+  --sidebar-dark-tech-bg: #0F172A;
+  --sidebar-dark-tech-border: #020617;
+  --sidebar-dark-tech-accent: #7DD3FC;
+  --sidebar-dark-tech-trigger-bg: #1e293b;
+  --sidebar-dark-tech-trigger-border: #334155;
+  --sidebar-dark-tech-trigger-accent: #38BDF8;
+  --sidebar-midnight-bg: #0C1929;
+  --sidebar-midnight-accent: #38BDF8;
+  --sidebar-midnight-trigger-bg: #1E3A5F;
+  --sidebar-midnight-trigger-border: #2D4A6F;
+  --sidebar-midnight-trigger-accent: #0EA5E9;
+
+  /* Login — fondo gris neutro discreto; tarjeta clara destacada */
+  --login-shell-bg: #43484f;
+  --login-shell-bg-end: #383d44;
+  --login-shell-card-bg: #ffffff;
+  --login-shell-brand-pane-bg: #000000;
+  --login-shell-overlay:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.04) 0%, transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(0, 0, 0, 0.06) 0%, transparent 38%);
+  --login-card-shadow: 0 22px 56px rgba(0, 0, 0, 0.28);
+  --login-brand-text: #f3f4f6;
+  --login-brand-muted: #b4bcc6;
+  --login-input-hover-bg: #ffffff;
+  --login-input-hover-border: #c8cdd6;
+  --login-logo-border: rgba(255, 255, 255, 0.14);
+  --login-logo-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.1));
+  --login-guide-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+
+  /* Recuadro encapsulado del logotipo (login y menú) */
+  --brand-logo-frame-bg: #ffffff;
+  --brand-logo-frame-border: rgba(15, 23, 42, 0.14);
+  --brand-logo-frame-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.05);
+  --brand-logo-frame-radius: 20px;
+  --brand-logo-frame-radius-compact: 12px;
+}
+:root{
+--color-text:var(--ink);--color-text-muted:var(--secondary);--color-primary:var(--ink);--color-primary-hover:#303844;--color-primary-muted:var(--tint);--color-bg:var(--canvas);--color-bg-subtle:var(--canvas);--color-border:var(--rule);--primary:var(--ink);
+--color-confirm-primary-bg:var(--ink);--color-confirm-primary-border:var(--ink);--color-confirm-primary-hover:#303844;--color-confirm-primary-text:white;
+--color-surface-elevated:white;--color-panel-surface-strong:white;
+--font-size-h1:28px;--font-size-body:14px;--card-radius:var(--curve)
+}

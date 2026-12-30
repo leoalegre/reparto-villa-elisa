@@ -1,0 +1,34 @@
+ARCHIVO HISTÓRICO. Los nombres de archivos y módulos pertenecen al sistema anterior. Ver 00-INDICE.md para el contrato actual.
+
+# Manual Visual UI
+
+## Objetivo
+
+- Este archivo no define una funcionalidad del sistema.
+- Sirve como guia para pedir el estilo visual deseado en futuras webs o rediseños.
+
+## Manuales de referencia
+
+- Moderno: orientado a una web mas actual, superficies limpias, contraste contenido y lenguaje visual mas contemporaneo.
+- VB: orientado a una web mas sobria, mas cuadrada, con controles y jerarquia cercanos a escritorio clasico.
+
+## Regla de iconografia en formularios
+
+- Todo boton visible dentro de formularios y modales debe llevar icono.
+- Toda accion que empiece por Crear, Nuevo, Nueva o Agregar debe usar el icono de nuevo.
+- Limpiar filtros usa el icono de limpiar-filtros.
+- Acciones de Aplicar usan el icono aplicar.
+- Acciones de Ajustar saldo usan el icono ajustar-saldo.
+- Acciones de Recalcular usan el icono recalcular.
+
+## Regla de alineacion en footers de formularios y modales
+
+- La accion secundaria de salida (`Volver` o `Cancelar`) va siempre en el extremo izquierdo.
+- La accion principal de persistencia (`Registrar`, `Guardar`, `Confirmar`) va siempre en el extremo derecho.
+- No deben quedar juntas: el footer debe mostrar ambas acciones en extremos opuestos.
+- Para materializar esa regla en la UI, el footer debe usar `modal-form-actions modal-form-actions--cancel-left`.
+
+## Mantenimiento
+
+- Los iconos VB se sirven desde client/public/ui-icons/vb-modern.
+- La inferencia automatica de iconos del componente Button cubre nuevos botones compartidos; los botones HTML nativos deben declararse con icono manualmente.

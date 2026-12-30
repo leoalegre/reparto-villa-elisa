@@ -1,0 +1,534 @@
+/* ── Tabla ────────────────────────────── */
+.page-ficha-compact {
+  margin-bottom: 0.6rem !important;
+}
+.page-ficha-compact > div {
+  padding: 0.5rem 0.75rem !important;
+}
+.page-ficha-compact .ficha-label {
+  font-size: 0.65rem !important;
+  margin-bottom: 2px !important;
+}
+.page-ficha-compact .ficha-value {
+  font-size: 0.9rem !important;
+}
+
+.table-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-block-gap);
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Bloque de paginación: el espacio con la tabla lo define .table-section gap */
+.pagination-block {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.summaries-block {
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  margin: 0;
+}
+.page-wrap > .summaries-block {
+  margin-bottom: var(--page-block-gap);
+}
+
+/* ── Cards / Contenedor de tabla: white, border-radius 8px, sombra sutil (UI Refactor §6, §9) ── */
+.data-table-wrap {
+  border-radius: var(--card-radius);
+  border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface-strong);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* Vista previa de importación: aprovechar el modal ancho */
+.import-preview-wrap {
+  min-width: 0;
+}
+.import-preview-wrap .data-table-wrap {
+  min-width: min(640px, 100%);
+}
+
+/* Contenedor de scroll: prioridad a la tabla — más altura útil, scrollbar moderno */
+.data-table-scroll {
+  min-width: 0;
+  max-height: 74vh;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  background: var(--color-panel-surface-strong);
+  /* Firefox: barra fina y colores suaves */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-bg-subtle);
+}
+.data-table-scroll:active {
+  cursor: grabbing;
+}
+
+/* WebKit: scrollbar tipo pill, fino y redondeado */
+.data-table-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.data-table-scroll::-webkit-scrollbar-track {
+  background: var(--color-bg-subtle);
+  border-radius: 0;
+  margin: 4px;
+}
+.data-table-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: 4px;
+  border: 2px solid var(--color-bg-subtle);
+  min-height: 40px;
+  min-width: 40px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.data-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-thumb-hover);
+  border-color: var(--color-bg-subtle);
+}
+.data-table-scroll::-webkit-scrollbar-thumb:active {
+  background: var(--color-primary);
+  border-color: var(--color-bg-subtle);
+}
+.data-table-scroll::-webkit-scrollbar-corner {
+  background: var(--color-bg-subtle);
+  border-radius: 0;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.78rem;
+}
+
+.data-table.data-table-fixed {
+  min-width: 800px;
+}
+
+/* ── ABM: Cabecera de tabla (tono más oscuro para distinguir, sticky) ───────── */
+.data-table thead tr {
+  background: var(--color-table-header) !important;
+}
+
+.data-table thead th {
+  background: var(--color-table-header) !important;
+  color: var(--color-table-header-text) !important;
+  box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.1), 0 1px 0 0 var(--color-table-header);
+  /* Evita líneas claras entre columnas al scroll (hueco subpixel + sticky): capa GPU + solape */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Cubre el rendija entre celdas sticky (el fondo del scroll era visible como “borde blanco”) */
+.data-table thead th:not(:first-child) {
+  box-shadow:
+    -1px 0 0 0 var(--color-table-header),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 0 var(--color-table-header);
+}
+
+.data-table th {
+  padding: 0 0.6rem;
+  min-height: var(--table-row-height);
+  height: var(--table-row-height);
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  color: var(--color-table-header-text);
+  background: var(--color-table-header);
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+  vertical-align: middle;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-shadow: 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.data-table th .sort-header-content {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.data-table thead tr th {
+  border-right: none;
+  border-left: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.data-table thead tr th:last-child {
+  border-top-right-radius: 0;
+}
+.data-table thead tr th:first-child {
+  border-top-left-radius: 0;
+}
+
+/* Columna Acciones: parte de la tabla (sin sticky para evitar línea blanca y efecto superpuesto) */
+.data-table thead th.col-actions,
+.data-table thead th.col-actions-center {
+  background: var(--color-table-header) !important;
+}
+.data-table tbody td.col-actions,
+.data-table tbody td.col-actions-center {
+  background: var(--color-table-cell);
+}
+.data-table tbody tr:hover td.col-actions,
+.data-table tbody tr:hover td.col-actions-center {
+  background: var(--color-table-cell-hover);
+}
+
+.data-table td {
+  padding: 0 0.6rem;
+  min-height: var(--table-row-height);
+  height: var(--table-row-height);
+  border-bottom: 1px solid var(--color-border);
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  vertical-align: middle;
+  background: var(--color-table-cell);
+  font-size: 0.78rem;
+}
+
+/* Columnas numéricas y moneda: centradas */
+/* Números y moneda: alineación derecha (UI Refactor §6) */
+.data-table td.col-moneda,
+.data-table th.col-moneda {
+  text-align: right;
+}
+.data-table td.col-moneda {
+  white-space: nowrap;
+}
+.data-table td.col-numero,
+.data-table th.col-numero {
+  text-align: right;
+}
+.data-table th.col-saldo {
+  text-align: center;
+  vertical-align: middle;
+}
+.data-table th.col-saldo .sort-header-content {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+.data-table td.col-saldo {
+  text-align: center;
+  vertical-align: middle;
+}
+.data-table td.col-saldo .cell-saldo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Detalle movimientos: solo color de fuente (sin badge) */
+.mov-importe-entrada {
+  color: var(--color-saldo-positive-text);
+  font-weight: 500;
+}
+.mov-importe-salida {
+  color: var(--color-saldo-negative-text);
+  font-weight: 500;
+}
+.mov-saldo-cc-deuda {
+  color: var(--color-saldo-negative-text);
+  font-weight: 500;
+}
+.mov-saldo-cc-favor {
+  color: var(--color-saldo-positive-text);
+  font-weight: 500;
+}
+
+.data-table td.col-foto,
+.data-table th.col-foto {
+  box-sizing: border-box;
+  width: 72px;
+  min-width: 72px;
+  max-width: 72px;
+  overflow: hidden;
+  vertical-align: middle;
+  text-align: center;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+.data-table td.col-foto img {
+  display: block;
+  margin: 0 auto;
+  max-width: 56px;
+  max-height: 56px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.cell-foto-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 56px;
+  margin: 0 auto;
+  color: var(--color-text-muted, #5c6478);
+  font-size: 0.85em;
+}
+.data-table td.col-stock-sucursal,
+.data-table th.col-stock-sucursal {
+  min-width: 11.5rem;
+  width: auto;
+  vertical-align: middle;
+}
+.data-table td.col-stock-sucursal {
+  height: auto;
+  min-height: var(--table-row-height);
+  overflow: visible;
+}
+.data-table th.col-stock-minimo {
+  text-align: center;
+  vertical-align: middle;
+  width: 1%;
+  min-width: 4.5rem;
+  white-space: nowrap;
+}
+.data-table th.col-stock-minimo .sort-header-content {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+.data-table td.col-stock-minimo {
+  text-align: center;
+  vertical-align: middle;
+  width: 1%;
+  min-width: 4.5rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Encabezados: mismo criterio global (.data-table th { white-space: nowrap }) */
+
+.data-table thead tr,
+.data-table tbody tr {
+  display: table-row;
+}
+
+.data-table tbody tr {
+  transition: background-color 0.14s ease;
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td { background: var(--color-table-cell-hover); }
+.data-table tbody tr:hover { background: var(--color-table-cell-hover); box-shadow: none; }
+
+/*
+ * Columna Acciones (regla global: listados, ABM genérico, modales).
+ * Aire uniforme en los cuatro lados del grupo de botones respecto a la celda.
+ */
+.data-table .col-actions,
+.data-table .col-actions-center {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.data-table .col-check {
+  width: 2.5rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.data-table thead th.col-check {
+  cursor: default;
+}
+
+.data-table thead th.col-actions,
+.data-table thead th.col-actions-center {
+  text-align: center;
+  background: var(--color-table-header) !important;
+  padding-left: var(--table-actions-padding-x);
+  padding-right: var(--table-actions-padding-x);
+}
+
+.data-table tbody td.col-actions,
+.data-table tbody td.col-actions-center {
+  height: auto;
+  min-height: var(--table-row-height);
+  padding-top: var(--table-actions-padding-y);
+  padding-bottom: var(--table-actions-padding-y);
+  padding-left: var(--table-actions-padding-x);
+  padding-right: var(--table-actions-padding-x);
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.data-table .table-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--table-actions-gap);
+  padding: 0.1rem 0;
+  box-sizing: border-box;
+}
+
+/* Botones icon-only en tablas: tamaño y radio unificados */
+.data-table .btn-icon-only {
+  width: var(--table-actions-btn-size);
+  height: var(--table-actions-btn-size);
+  min-width: var(--table-actions-btn-size);
+  min-height: var(--table-actions-btn-size);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.data-table .btn-icon-only svg,
+.data-table .btn-icon-only .app-icon-asset {
+  width: var(--table-actions-icon-size);
+  height: var(--table-actions-icon-size);
+}
+
+/* Ver / Detalle: misma cara neutra — diferenciado por icono. */
+.btn-view {
+  background: var(--btn-view-bg);
+  color: var(--btn-view-text);
+  border: 1px solid var(--btn-view-border);
+}
+.btn-view:hover:not(:disabled) { background: var(--btn-view-hover); }
+.data-table .btn-icon-only.btn-view,
+.data-table .btn-view {
+  background: var(--btn-view-bg);
+  color: var(--btn-view-text);
+  border: 1px solid var(--btn-view-border);
+}
+.data-table .btn-icon-only.btn-view:hover,
+.data-table .btn-view:hover { background: var(--btn-view-hover); }
+
+.data-table .table-actions-cc {
+  gap: var(--table-actions-gap);
+  padding: 0.1rem 0;
+}
+.data-table .btn-cc-ver {
+  background: var(--btn-view-bg);
+  color: var(--btn-view-text);
+  border: 1px solid var(--btn-view-border);
+}
+.data-table .btn-cc-ver:hover { background: var(--btn-view-hover); }
+.data-table .btn-cc-ajustar {
+  background: var(--btn-face-bg-top);
+  color: var(--btn-face-text);
+  border: 1px solid var(--btn-face-border);
+}
+.data-table .btn-cc-ajustar:hover { background: var(--btn-face-hover-top); }
+.data-table .btn-cc-nuevo {
+  background: var(--btn-face-bg-top);
+  color: var(--btn-face-text);
+  border: 1px solid var(--btn-face-border);
+}
+.data-table .btn-cc-nuevo:hover { background: var(--btn-face-hover-top); }
+.data-table .btn-cc-whatsapp {
+  background: var(--btn-face-bg-top);
+  color: var(--btn-whatsapp-icon);
+  border: 1px solid var(--btn-face-border);
+}
+.data-table .btn-cc-whatsapp:hover {
+  background: var(--btn-face-hover-top);
+  color: var(--btn-whatsapp-icon);
+}
+
+.btn[data-button-variant="export"]:has([data-icon="excel"]) {
+  background: var(--btn-export-bg);
+  border-color: var(--btn-export-border);
+  color: var(--btn-export-text);
+}
+.btn[data-button-variant="export"]:has([data-icon="excel"]):hover:not(:disabled) {
+  background: var(--btn-export-hover);
+}
+
+.btn[data-button-variant="export"]:has([data-icon="pdf"]),
+.btn-catalog-pdf,
+.data-table .btn-icon-only:has([data-icon="pdf"]) {
+  background: var(--btn-face-bg-top);
+  border-color: var(--btn-face-border);
+  color: var(--btn-face-text);
+}
+.btn[data-button-variant="export"]:has([data-icon="pdf"]):hover:not(:disabled),
+.btn-catalog-pdf:hover:not(:disabled),
+.data-table .btn-icon-only:has([data-icon="pdf"]):hover { background: var(--btn-face-hover-top); }
+
+.btn[data-button-variant="columns"]:has([data-icon="settings-columns"]) {
+  background: var(--btn-columns-bg);
+  border-color: var(--btn-columns-border);
+  color: var(--btn-columns-text);
+}
+
+/* ── Sortable column headers ───────────── */
+.data-table th.sortable-th {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+.data-table th.sortable-th:hover,
+.data-table th.sortable-th:focus {
+  background: var(--color-table-header-hover) !important;
+  color: var(--color-table-header-text) !important;
+}
+.data-table th.sortable-th:hover:not(:first-child),
+.data-table th.sortable-th:focus:not(:first-child) {
+  box-shadow:
+    -1px 0 0 0 var(--color-table-header-hover),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.1),
+    0 1px 0 0 var(--color-table-header-hover);
+}
+
+/* Wrapper inside the th: estructura uniforme para alineación consistente */
+.sort-header-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  line-height: 1;
+  min-height: 1.25em;
+}
+
+/* The sort icon span — evita que el SVG agregue espacio extra por baseline */
+.sort-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0.3;
+  transition: opacity 0.15s, color 0.15s;
+  line-height: 0;
+}
+.sort-icon svg {
+  display: block;
+  vertical-align: middle;
+}
+.sort-icon-active {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+/* Icono de ordenación visible en encabezados oscuros (estilo sidebar) */
+.data-table thead th .sort-icon,
+.roles-table thead th .sort-icon {
+  color: inherit;
+  opacity: 0.7;
+}
+.data-table thead th .sort-icon-active,
+.roles-table thead th .sort-icon-active {
+  color: #a5b4fc;
+}

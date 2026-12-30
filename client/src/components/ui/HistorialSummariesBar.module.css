@@ -1,0 +1,51 @@
+.bar,
+.chips,
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.bar {
+  padding: 12px 18px;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: var(--curve);
+  box-shadow: var(--soft-shadow);
+  justify-content: space-between;
+}
+.chips {
+  gap: 20px;
+}
+.chip {
+  gap: 9px;
+}
+.chipLabel,
+.meta,
+.loading {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.chipValue {
+  font: 700 18px var(--font-display);
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .bar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .chip {
+    gap: 6px;
+  }
+  .chips {
+    gap: 12px;
+  }
+  .chipLabel,
+  .meta {
+    font-size: 12px;
+  }
+  .chipValue {
+    font-size: 16px;
+  }
+}

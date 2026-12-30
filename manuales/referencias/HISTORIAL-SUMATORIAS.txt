@@ -1,0 +1,155 @@
+ARCHIVO HISTÓRICO. Los nombres de archivos y módulos pertenecen al sistema anterior. Ver 00-INDICE.md para el contrato actual.
+
+# Sumatorias en historiales (barra de totales)
+
+Barra reutilizable debajo del **paginador** que muestra totales numéricos o monetarios sobre **todos los registros que coinciden con los filtros** del listado (no solo la página visible).
+
+La **capa genérica** ya está en este repo; cada módulo debe cablear su propio endpoint `/resumen` y la page del historial.
+
+## Cuándo usarlo
+
+- Pantallas de **historial** con `DataTable` + paginación servidor (`useServerPagination`, hooks de dominio, etc.).
+- Campos que deben sumarse en SQL (importes, cantidades), no en el cliente fila a fila de la página actual.
+
+**No usar** para sumar solo la página visible: contradice el contrato del listado filtrado.
+
+## Arquitectura
+
+```text
+page (filtros)
+  ├─ hook listado     → GET /recurso?limit&offset  (página actual)
+  └─ hook resumen     → GET /recurso/resumen       (mismos filtros, sin paginación)
+        └─ service summarize* (mismo where que list*)
+```
+
+### Capa genérica (implementada en WebTekoMates)
+
+| Pieza | Ubicación | Rol |
+|-------|-----------|-----|
+| `HistorialSummariesBar` | `client/src/components/ui/HistorialSummariesBar.tsx` | UI: chips + meta (“Basado en N registros”) |
+| `historialSummaries.ts` | `client/src/utils/historialSummaries.ts` | Tipos `HistorialSumFieldDef`, `formatHistorialSummaryItems`, defs por moneda/saldo/previsiones |
+| `useHistorialResumen` | `client/src/hooks/useHistorialResumen.ts` | React Query genérico (`realtimeQueryOptions`, `keepPreviousData`) |
+| `DataTable` | props `summaryBar`, `summaryPlacement` | Slot en `.table-section` (wrapper `.summaries-block` en `table.css`) |
+
+**Orden visual por defecto** (`summaryPlacement = "below-pagination"`):
+
+1. Paginación (arriba, default)
+2. Barra de sumatorias
+3. Tabla
+
+Alternativas: `summaryPlacement="bottom"` (debajo de la tabla) o `"top"` (encima de todo).
+
+### Capa por módulo (plantilla repetible)
+
+Cada historial que sume importes necesita:
+
+1. **Backend:** `buildXWhere` compartido con `listX` + `summarizeX` (`groupBy` / `_sum` en Prisma) + ruta `GET /.../resumen` con `validateQuery` y el mismo permiso de listado. Registrar la ruta **antes** de `GET /.../:id`.
+2. **Schema Zod:** query de resumen = query de listado **sin** `limit` / `offset` (ej. `gastosResumenQuerySchema = listGastosQuerySchema.omit({ limit: true, offset: true })`).
+3. **API:** `getXResumen` en `client/src/api/sistema/*.ts` vía `request(...)`.
+4. **Hook:** wrapper sobre `useHistorialResumen` (ej. `useGastosResumen` en `useGastos.ts`); invalidación vía `queryKey` bajo el mismo prefijo del listado (`GASTOS_KEY`).
+5. **Page:** array `X_SUMMARY_DEFS` + `summaryBar` en `DataTable`.
+
+**No** se infieren columnas desde `vistascolumnas`: qué totales mostrar es configuración explícita en la page.
+
+## Formatos de columna sumable
+
+En `HistorialSumFieldDef<TResumen>`:
+
+- **`format: "quantity"`** — cantidades (stock, unidades): `formatCantidadAr` (decimales AR, **sin** `$` ni moneda).
+- **`format: "currency"`** — importes monetarios: `formatCurrency` según `currencySuffix` (`ARS` → pesos, `USD` → dólares vía `normalizeSupportedCurrency`). No concatenar texto de moneda al valor si el formato ya incluye símbolo (`$` / `US$`).
+
+`buildItems(data)` devuelve una o más filas `{ label, amount, currencySuffix? }`. Si hay varias monedas en el filtro, devolver un chip por moneda (no mezclar monedas en un solo número).
+
+Defs reutilizables en `historialSummaries.ts`:
+
+- `IMPORTE_TOTAL_BY_MONEDA_SUMMARY_DEFS`
+- `IMPORTE_PAGO_BY_MONEDA_SUMMARY_DEFS`
+- `SALDO_BY_MONEDA_SUMMARY_DEFS`
+- `GASTOS_PREVISIONES_PENDIENTES_SUMMARY_DEFS` / `COMPRAS_PREVISIONES_PENDIENTES_SUMMARY_DEFS`
+
+Ejemplo custom (mismo shape que `ImporteTotalByMonedaResumen`):
+
+```tsx
+const GASTOS_SUMMARY_DEFS: HistorialSumFieldDef<GastosResumen>[] = [
+  {
+    label: "Importe total",
+    format: "currency",
+    buildItems: (data) =>
+      data.porMoneda.map((row) => ({
+        label: data.porMoneda.length > 1 ? `Importe total (${row.monedaNombre})` : "Importe total",
+        amount: row.importeTotal,
+        currencySuffix: row.monedaNombre,
+      })),
+  },
+];
+```
+
+## Uso en la page
+
+```tsx
+const listFilters = { idCategoria, idSucursal, fechaDesde, fechaHasta /* sin limit/offset */ };
+
+const listQuery = useGastos({ ...listFilters, limit: pageSize, offset: (page - 1) * pageSize });
+const resumenQuery = useGastosResumen(listFilters);
+
+const summaryItems = useMemo(
+  () => formatHistorialSummaryItems(GASTOS_SUMMARY_DEFS, resumenQuery.data),
+  [resumenQuery.data],
+);
+
+<DataTable
+  pagination={pag}
+  summaryBar={
+    <HistorialSummariesBar
+      loading={resumenQuery.isFetching && !resumenQuery.data}
+      meta={resumenQuery.data ? `Basado en ${resumenQuery.data.totalRegistros} registros` : undefined}
+      items={summaryItems}
+    />
+  }
+/>
+```
+
+## Backend (plantilla — gastos como ejemplo)
+
+Hoy `listGastos` en `server/src/services/gastoService.ts` arma el `where` inline; al sumar conviene extraer `buildGastosWhere` y reutilizarlo en `summarizeGastos`.
+
+- **Service:** `buildGastosWhere`, `summarizeGastos` — `groupBy` por `idMoneda`, `_sum.importeTotal`, join de nombres de moneda.
+- **Ruta:** `GET /gastos/resumen` en `server/src/routes/sistema/gastos.ts` (antes de `GET /gastos/:id`).
+- **Respuesta típica:** `{ totalRegistros, porMoneda: [{ idMoneda, monedaNombre, importeTotal }] }`.
+
+Repetir el patrón en compras, pagos proveedores, cobros clientes, saldos de caja, etc., con los campos de negocio que correspondan.
+
+**Transferencias entre cuentas:** no lleva barra de sumatorias (sumar origen y destino no tiene sentido de negocio).
+
+## Historiales candidatos en TekoMates
+
+| Pantalla | Endpoint a implementar | Totales típicos |
+|----------|------------------------|-----------------|
+| Gastos historial | `GET /gastos/resumen` | Importe total (por moneda) |
+| Compras historial | `GET /compras/resumen` | Importe total (por moneda) |
+| Pagos proveedores | `GET /proveedores/pagos/resumen` — **implementado** | Importe pago (por moneda) |
+| Cobros clientes | `GET /clientes/cobros/resumen` | Importe cobro (por moneda) |
+| Saldos de caja | `GET /cajas/saldos/resumen` | Saldo total (por moneda) |
+| CC proveedores / clientes saldos | rutas `/.../saldos/resumen` | Saldo total (por moneda) |
+| Detalle inventario (movimientos) | `GET /productos/inventario/saldos/:idInventario/movimientos/resumen` — **implementado** | Stock actual (global), cantidad entradas, cantidad salidas (período filtrado) |
+| Detalle CC proveedor (movimientos) | Sin `/resumen`: saldo desde `GET /proveedores/cuenta-corriente/saldos/:id` — **implementado** | Saldo del proveedor (global de la cuenta) |
+
+Referencia de pantalla inventario: [`InventarioDetallePage.tsx`](../client/src/pages/InventarioDetallePage.tsx) + `PRODUCTO_INVENTARIO_MOVIMIENTOS_SUMMARY_DEFS` en `historialSummaries.ts`.
+
+Referencia detalle CC proveedor: [`ProveedorCuentaCorrienteDetalle.tsx`](../client/src/pages/ProveedorCuentaCorrienteDetalle.tsx) + `PROVEEDOR_CC_DETALLE_SALDO_SUMMARY_DEFS`. La barra va **debajo de `filters-bar`** (no en `DataTable.summaryBar`), porque el saldo aplica a toda la cuenta y no al período filtrado del listado.
+
+Referencia historial pagos proveedores: [`ProveedoresPagosHistorial.tsx`](../client/src/pages/ProveedoresPagosHistorial.tsx) + `IMPORTE_PAGO_BY_MONEDA_SUMMARY_DEFS` en `historialSummaries.ts`. El resumen se pide solo si `total > 0`; la barra va en `DataTable.summaryBar`.
+
+Los demás endpoints de la tabla siguen pendientes hasta cablear cada módulo.
+
+## Anti-patrones
+
+- Sumar en el front con `items` de la página actual del listado paginado.
+- Un endpoint genérico “suma cualquier columna” sin dominio ni permisos.
+- Duplicar filtros distintos entre listado y resumen (mismo objeto de filtros sin paginación).
+- Olvidar `requirePermiso` / `validateQuery` en `/resumen`.
+
+## Lectura relacionada
+
+- [UTILIDADES-SISTEMA.md](UTILIDADES-SISTEMA.md) — índice de `historialSummaries.ts` y hooks.
+- [IA-REGLAS-RIGUROSAS.md](IA-REGLAS-RIGUROSAS.md) — listados, `DataTable`, tiempo real (`realtimeQueryOptions`).

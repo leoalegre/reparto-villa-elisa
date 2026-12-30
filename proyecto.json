@@ -1,0 +1,9 @@
+{
+    "display":  "WebCorreoVillaElisa",
+    "brand":  "Correo Villa Elisa",
+    "compact":  "webcorreovillaelisa",
+    "database":  "sistema_correovillaelisa",
+    "api":  4022,
+    "vite":  5192,
+    "template":  "1.0.0"
+}

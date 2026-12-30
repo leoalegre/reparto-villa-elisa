@@ -1,0 +1,201 @@
+.wrap {
+  width: 100%;
+  position: relative;
+}
+
+/* Contenedor único: texto centrado solo entre el borde izquierdo y el botón del reloj */
+.triggerWrap {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--input-height);
+  box-sizing: border-box;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+
+.triggerWrap:hover:not(:has(:disabled)) {
+  border-color: var(--color-input-border-hover);
+}
+
+.triggerWrap:focus-within {
+  border-color: var(--form-focus-border, var(--color-primary));
+  box-shadow: 0 0 0 3px var(--form-focus-ring, var(--color-primary-focus));
+}
+
+.triggerWrap[data-invalid="true"] {
+  border-color: var(--color-danger-text);
+  box-shadow: 0 0 0 3px var(--color-danger-border-soft);
+}
+
+.triggerWrap:has(:disabled) {
+  background: var(--color-bg-subtle);
+  opacity: 0.75;
+}
+
+.triggerWrap .triggerInput,
+.triggerWrap :global(.form-input-time) {
+  flex: 1;
+  min-width: 0;
+  width: auto !important;
+  max-width: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  padding: 0.5rem 0.35rem !important;
+  min-height: 0;
+}
+
+.triggerWrap .triggerInput:focus,
+.triggerWrap :global(.form-input-time:focus) {
+  outline: none;
+  box-shadow: none !important;
+}
+
+.triggerIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 0.18rem rgba(90, 110, 181, 0.18));
+}
+
+.triggerButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  align-self: stretch;
+  border: none;
+  border-left: 1px solid var(--color-input-border);
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: background 0.15s ease;
+}
+
+.triggerButton:hover:not(:disabled) {
+  background: rgba(90, 110, 181, 0.1);
+}
+
+.triggerButton:disabled {
+  cursor: not-allowed;
+}
+
+/* fixed + top/left/width/maxHeight inline (portal a body: evita overflow:hidden en layout).
+   z-index alineado con SearchableOptionSelect; debajo de Toast (10500). */
+.panel {
+  position: fixed;
+  z-index: 10450;
+  box-sizing: border-box;
+  width: 7rem;
+  min-width: 7rem;
+  max-width: min(7rem, calc(100vw - 1.25rem));
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--shadow-panel);
+  padding: 0.55rem 0.45rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.headerValue {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.nowButton {
+  border: 1px solid var(--color-panel-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0.28rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nowButton:hover {
+  background: var(--color-primary-muted);
+  border-color: var(--color-primary);
+}
+
+.column {
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.columnTitle {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+  flex-shrink: 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.1rem;
+}
+
+.option {
+  width: 100%;
+  border: 1px solid var(--color-panel-border);
+  border-radius: 0.75rem;
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  padding: 0.38rem 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-muted);
+}
+
+.optionActive {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}

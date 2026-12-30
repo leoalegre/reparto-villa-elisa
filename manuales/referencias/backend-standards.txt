@@ -1,0 +1,21 @@
+Reglas históricas de origen, sin aplicación automática.
+
+---
+description: Estándares de backend (Express/Prisma)
+globs: server/src/**/*.ts
+alwaysApply: false
+---
+
+# Estándares backend
+
+- **Anti-alucinación:** No nombrar helpers o scripts heredados si no existen en este repo. Antes de citar utilidades backend, verificar `manuales/UTILIDADES-SISTEMA.md` y usar el nombre real del archivo presente en `server/src/utils/`.
+- **Prohibido:** Lógica de negocio en archivos de rutas. Las routes solo: validar, llamar al service, enviar respuesta. La lógica vive en `server/src/services/`.
+- **Prohibido:** Endpoints que mutan (POST/PUT/PATCH/DELETE) sin `requireAuth` o `requirePermiso`/`requirePermisoAny`. No dejar rutas "temporales" sin protección.
+- **Prohibido:** Leer `req.body` o `req.query` sin validación Zod (`validateBody(schema)` o `validateQuery(schema)`). No usar `parseLimitOffset` (eliminado); usar `parsePaginationSort` de `server/src/utils/validacion.ts`.
+- **Prohibido:** SQL crudo en routes; solo en services y encapsulado. No exponer errores internos ni stack traces al cliente.
+- Validar toda entrada con Zod. Schemas en `server/src/schemas/`. Permisos en `server/src/routes/sistema/_shared.ts` (PERM).
+- Usar `AppError`, `ValidationError`, `NotFoundError` y el `errorHandler` global; usar `logger` y `logAudit` en operaciones sensibles (auth, ABM, movimientos, dinero).
+- **Utils y errores:** Usar `server/src/utils/errores.ts` (ERR_*) para mensajes al cliente; no hardcodear strings de error. Usar `validacion.ts` (parseIdParam, parsePaginationSort), `constants.ts`, `dateTimeArgentina.ts`; no duplicar helpers. Ver IA-REGLAS-RIGUROSAS sección 10.
+- Paginación: `parsePaginationSort`. Params: `parseIdParam`. Operaciones multi-tabla: usar transacciones en services.
+- Ver `manuales/IA-REGLAS-RIGUROSAS.md` para reglas estrictas y rutas de archivos.
+- **Calidad:** Reutilizar utils y ERR_*; estandarizar lógica compartida en services. Código claro y documentado para quien lo mantenga. Si hay duda o riesgo, preguntar primero. Proactivo: añadir helpers reutilizables donde se vayan a usar en más sitios. Rendimiento: paginación en listados grandes, evitar N+1, memoria acotada (streams/lotes para payloads grandes). Sección 11.
