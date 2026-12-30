@@ -6,7 +6,7 @@
  *
  * Posicionamiento en dos pasadas via useLayoutEffect:
  *   1) Renderiza invisible fuera de pantalla para medirse.
- *   2) Calcula posición óptima (top/bottom) según espacio disponible.
+ *   2) Calcula la posición según la preferencia y el espacio disponible.
  *   3) Aplica posición y anima — todo antes del primer paint del browser.
  *
  * Uso:
@@ -32,7 +32,7 @@ import { createPortal } from "react-dom";
 import type { ReactElement, CSSProperties } from "react";
 import styles from "./Tooltip.module.css";
 
-export type TooltipPlacement = "top" | "bottom";
+export type TooltipPlacement = "top" | "bottom" | "right";
 
 export interface TooltipProps {
   /** Texto corto orientado a acción. Máx. 6-7 palabras. */
@@ -60,6 +60,17 @@ function resolve(
 ): TipPos {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  if (pref === "right" && trigger.right + GAP + tip.width + MARGIN <= vw) {
+    const top = Math.max(MARGIN, Math.min(
+      trigger.top + (trigger.height - tip.height) / 2,
+      vh - tip.height - MARGIN,
+    ));
+    return {
+      style: { top, left: trigger.right + GAP },
+      placement: "right",
+      arrowLeft: 0,
+    };
+  }
 
   // Elegir placement según espacio disponible, respetando preferencia
   const above = trigger.top;
@@ -128,9 +139,14 @@ export function Tooltip({ content, children, placement: pref = "top" }: TooltipP
     const close = () => hide();
     window.addEventListener("scroll", close, { capture: true, passive: true });
     window.addEventListener("resize", close, { passive: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("scroll", close, true);
       window.removeEventListener("resize", close);
+      window.removeEventListener("keydown", onKey);
     };
   }, [visible, hide]);
 
@@ -155,6 +171,7 @@ export function Tooltip({ content, children, placement: pref = "top" }: TooltipP
       className={styles.wrap}
       onMouseEnter={show}
       onMouseLeave={hide}
+      onClick={hide}
       onFocus={show}
       onBlur={hide}
     >

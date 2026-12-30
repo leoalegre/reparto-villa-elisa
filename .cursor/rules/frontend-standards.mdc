@@ -18,3 +18,4 @@ Ejecutá npm run ejemplos y abrí Historial. El ejemplo integra fecha desde/hast
 
 - En Repartos mantener el pegado de tres columnas y la alternativa de una dirección por línea. Preservar cada pedido al agrupar. Separar la puerta de la coordenada vial. Probar la vista móvil y el modo de lectura.
 - Aplicar el modo claro y la identidad de manuales/MANUAL_VISUAL_UI.md. En Repartos y Administración usar DataTable con tarjetas móviles y acciones independientes. El visor de Repartos descarga el archivo original recibido por la API y libera los recursos al cerrarse.
+- Mantener la navegación inferior hasta 1000 px inclusive. En escritorio la barra lateral inicia desplegada y conserva su estado al navegar. El plegado debe respetar los permisos, los nombres accesibles y la vista del mapa. Usar logo-simbolo.svg para la barra plegada y el favicon.

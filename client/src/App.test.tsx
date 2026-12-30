@@ -1,5 +1,5 @@
 import { afterEach, it, expect, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmProvider } from "./components/ConfirmDialog";
@@ -52,6 +52,36 @@ it("deniega acceso por URL si falta lectura", async () => {
   expect(
     await screen.findByText(/Sin permiso para acceder/),
   ).toBeInTheDocument();
+});
+it("pliega el menú sin perder los accesos autorizados ni cambiar la navegación móvil", async () => {
+  openPage("/sistema/usuarios", ["usuarios.leer", "roles.leer"]);
+  const toggle = await screen.findByRole("button", { name: "Plegar menú" });
+  const rail = within(screen.getByRole("navigation", { name: "Principal" }));
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(rail.getByText("Sistema")).toBeInTheDocument();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAccessibleName("Desplegar menú");
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(rail.queryByRole("heading")).toBeNull();
+  expect(rail.queryByRole("link", { name: "Permisos" })).toBeNull();
+  const users = rail.getByRole("link", { name: "Usuarios" });
+  expect(users).toHaveAttribute("aria-current", "page");
+  expect(users).toHaveTextContent(/^$/);
+  fireEvent.focus(users);
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Usuarios");
+  fireEvent.keyDown(users, { key: "Escape" });
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  const mobile = within(
+    screen.getByRole("navigation", { name: "Navegación móvil" }),
+  );
+  expect(mobile.getByText("Sistema")).toBeInTheDocument();
+  const roles = rail.getByRole("link", { name: "Roles" });
+  fireEvent.click(roles);
+  expect(roles).toHaveAttribute("aria-current", "page");
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  expect(rail.getByText("Roles")).toBeInTheDocument();
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
 });
 it("omite altas y ediciones con permiso de lectura", async () => {
   openPage("/sistema/usuarios", ["usuarios.leer"]);

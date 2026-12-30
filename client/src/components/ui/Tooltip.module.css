@@ -60,3 +60,9 @@
   bottom: 100%;
   border-bottom-color: var(--color-tooltip-bg);
 }
+
+.tip.right .arrow {
+  top: 50%;
+  transform: translate(-100%, -50%);
+  border-right-color: var(--color-tooltip-bg);
+}

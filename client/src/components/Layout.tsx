@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useUser } from "../contexts/UserContext";
@@ -9,6 +10,7 @@ import { LayoutResponsiveNav } from "./LayoutResponsiveNav";
 import { Breadcrumbs } from "./Breadcrumbs";
 import s from "./PostalLayout.module.css";
 export function Layout({ children }: { children: React.ReactNode }) {
+  const [collapsed, setCollapsed] = useState(false);
   const user = useUser(),
     cache = useQueryClient(),
     navigate = useNavigate(),
@@ -36,8 +38,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const nav = { user, groups, onLogout: handleLogout };
   return (
-    <div className={s.shell}>
-      <LayoutSidebar {...nav} />
+    <div className={s.shell} data-collapsed={collapsed}>
+      <LayoutSidebar
+        {...nav}
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((value) => !value)}
+      />
       <LayoutResponsiveNav {...nav} />
       <main className={s.main}>
         <div className={s.crumbs}>

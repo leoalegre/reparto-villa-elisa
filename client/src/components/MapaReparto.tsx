@@ -11,6 +11,7 @@ function base(node: HTMLDivElement, data: Plano) {
   const map = L.map(node, {
     minZoom: 12,
     maxZoom: 20,
+    trackResize: false, // ResizeObserver cubre tanto la ventana como el panel.
     zoomControl: false,
     preferCanvas: true,
     attributionControl: false,
@@ -24,6 +25,7 @@ function base(node: HTMLDivElement, data: Plano) {
     .addTo(map);
   const bounds = L.latLngBounds(data.limite.map(ll));
   const reset = () => node.clientWidth>0 ? map.fitBounds(bounds,{padding:[14,14],animate:false}):map.setView(bounds.getCenter(),13,{animate:false});
+  let needsInitialFit = !node.clientWidth;
   reset();
   map.setMaxBounds(bounds.pad(0.5));
   L.polygon(data.limite.map(ll), {
@@ -100,10 +102,13 @@ function base(node: HTMLDivElement, data: Plano) {
   render();
   const pins = L.layerGroup().addTo(map);
   const observer = new ResizeObserver(() => {
-    if(!node.clientWidth)return;
-    map.invalidateSize({animate:false});
-    if (map.getZoom() <= 14 && node.clientWidth > 0) reset();
-    render();
+    if (!node.clientWidth) return;
+    // Durante la transición de la barra, conservar el centro y el zoom elegidos.
+    map.invalidateSize({ animate: false, debounceMoveend: true });
+    if (needsInitialFit) {
+      needsInitialFit = false;
+      if (map.getZoom() <= 14) reset();
+    }
   });
   observer.observe(node);
   return {
@@ -112,6 +117,7 @@ function base(node: HTMLDivElement, data: Plano) {
     reset,
     destroy: () => {
       observer.disconnect();
+      map.off("moveend", render);
       map.remove();
     },
   };
@@ -198,12 +204,16 @@ export function MapaReparto({
   const point = paradas[selected]?.punto;
   useEffect(() => {
     const v = layers.current!;
-    if (node.current?.clientWidth)v.map.invalidateSize({animate:false});
-    if (point)
-      v.map.setView(ll(point), Math.max(17, v.map.getZoom()), {
-        animate: false,
-      });
-    else if (selected < 0 || editing) v.reset();
+    // Esperar el primer dibujo del canvas y el ancho real del panel antes de centrar.
+    const frame = requestAnimationFrame(() => {
+      if (node.current?.clientWidth) v.map.invalidateSize({ animate: false });
+      if (point) {
+        v.map.setView(ll(point), Math.max(17, v.map.getZoom()), {
+          animate: false,
+        });
+      } else if (selected < 0 || editing) v.reset();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [data, selected, point, editing]);
   return (
     <div className={s.mapArea}>
