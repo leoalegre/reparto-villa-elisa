@@ -186,8 +186,8 @@
 }
 .split {
   display: grid;
-  grid-template-columns: minmax(320px, 36%) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: clamp(272px, 16%, 360px) minmax(0, 1fr);
+  gap: 16px;
 }
 .panel,
 .viewer {
@@ -197,11 +197,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: clamp(490px, 62vh, 860px);
-  overflow: auto;
-  padding-right: 4px;
 }
 .input {
+  display: flex;
+  flex-direction: column;
   background: white;
   border: 1px solid var(--edge);
   border-radius: 10px;
@@ -209,6 +208,12 @@
 }
 .input strong {
   font-size: 16px;
+}
+.groupHint {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .input textarea {
   width: 100%;
@@ -224,7 +229,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: clamp(490px, 62vh, 860px);
 }
 .inspect {
   background: white;
@@ -321,6 +325,9 @@
   display: grid;
   gap: 10px;
 }
+.list:empty {
+  display: none;
+}
 .stop {
   padding: 12px;
   border: 1px solid var(--edge);
@@ -387,10 +394,6 @@
   .split[data-map="true"] .panel,
   .split[data-map="false"] .viewer {
     display: none;
-  }
-  .panel {
-    max-height: none;
-    overflow: visible;
   }
   .switch {
     display: flex;
@@ -630,21 +633,34 @@
   color: white;
 }
 @media (min-width: 851px) {
-  .panel {
-    max-height: none;
-    overflow: visible;
+  .split {
+    --map-height: clamp(344px, calc(100dvh - 407px), 810px);
+    align-items: start;
+  }
+  .input {
+    height: var(--map-height);
+  }
+  .input textarea {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+    margin-bottom: 12px;
+  }
+  .input .actions button {
+    flex: 1;
   }
   .viewer {
     position: sticky;
     top: 94px;
-    height: clamp(390px, calc(100dvh - 407px), 810px);
-    min-height: 390px;
+    height: var(--map-height);
   }
   .viewer .mapArea {
     min-height: 280px;
   }
+}
+@media (min-width: 851px) and (max-width: 1000px) {
   .split {
-    align-items: start;
+    --map-height: clamp(344px, calc(100dvh - 362px - var(--dock)), 810px);
   }
 }
 @media (max-width: 850px) {
@@ -706,6 +722,9 @@
     flex-wrap: nowrap;
     font-size: 13px;
   }
+  .page:has(.split[data-map="false"] .input) .footer {
+    position: static;
+  }
   .footer .actions {
     gap: 6px;
   }
@@ -732,6 +751,10 @@
   }
   .page .mapArea {
     min-height: clamp(288px, 47dvh, 680px);
+  }
+  .groupHint {
+    order: 1;
+    margin: 10px 0 0;
   }
   .page .input textarea {
     font-size: 16px;
@@ -770,7 +793,6 @@
   .viewer {
     position: relative;
     top: 0;
-    height: 460px;
   }
 }
 @media (max-width: 850px) {

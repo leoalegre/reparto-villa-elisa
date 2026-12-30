@@ -396,19 +396,25 @@ export default function RepartoForm() {
                 <label htmlFor="direcciones">
                   <strong>Agregar pedidos</strong>
                 </label>
-                <p>
-                  Pegá las columnas de Excel en orden de pedido, cliente y
-                  dirección. También podés ingresar una dirección por línea.
+                <p id="ayuda-direcciones">
+                  Pegá las columnas de Excel (pedido, cliente y dirección) o
+                  escribí una dirección por línea.
                 </p>
                 <textarea
                   ref={focus}
                   id="direcciones"
+                  aria-describedby="ayuda-direcciones"
                   rows={5}
                   disabled={busy}
                   value={raw}
                   onChange={(e) => setRaw(e.target.value)}
                   placeholder={"Mitre 1200\nSan Martín 1400"}
                 />
+                {!ps.length && (
+                  <small className={s.groupHint}>
+                    Los pedidos de una misma dirección se agrupan en una parada.
+                  </small>
+                )}
                 <div className={s.actions}>
                   <button
                     className="wb-primary"
@@ -435,12 +441,6 @@ export default function RepartoForm() {
                 <IcoPlus /> Agregar pedidos
               </button>
             ))}
-          {!ps.length && (
-            <p className={s.hint}>
-              Las paradas aparecerán acá. Los pedidos que compartan una entrada
-              se agrupan automáticamente.
-            </p>
-          )}
           <div className={s.list}>
             {list.map(({ p, i }) => (
               <article key={i} className={s.stop} data-selected={index === i}>

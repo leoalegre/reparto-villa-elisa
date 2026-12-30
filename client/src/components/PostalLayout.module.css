@@ -225,10 +225,8 @@
 }
 .main {
   min-width: 0;
-  padding: 22px clamp(18px, 3vw, 52px) 38px;
+  padding: 22px 20px 38px 24px;
   width: 100%;
-  max-width: 1640px;
-  margin: 0 auto;
 }
 .crumbs {
   font-size: 13px;
